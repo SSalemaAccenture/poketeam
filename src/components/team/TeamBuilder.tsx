@@ -1,0 +1,130 @@
+'use client';
+
+import { Plus, Trash2, Users } from 'lucide-react';
+import Link from 'next/link';
+import { toast } from 'sonner';
+
+import { ProfessorOakPanel } from '@/components/team/ProfessorOakPanel';
+import { SaveTeamPanel } from '@/components/team/SaveTeamPanel';
+import { TeamAnalysisPanel } from '@/components/team/TeamAnalysisPanel';
+import { TeamMemberCard } from '@/components/team/TeamMemberCard';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { formatPokemonName } from '@/lib/pokemon';
+import type { PokemonSummary } from '@/schemas/pokemon';
+import { MAX_TEAM_SIZE, useTeamStore } from '@/store/team-store';
+
+const SLOTS_GRID = 'grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6';
+
+function EmptySlot() {
+  return (
+    <Link
+      href="/pokemon"
+      className="border-border text-muted-foreground hover:border-primary hover:text-primary focus-visible:outline-ring flex h-full min-h-48 flex-col items-center justify-center gap-2 rounded-3xl border-2 border-dashed text-sm transition focus-visible:outline-2 focus-visible:outline-offset-2"
+    >
+      <Plus aria-hidden="true" className="size-6" />
+      Add a Pokémon
+    </Link>
+  );
+}
+
+export function TeamBuilder({
+  coachEnabled = false,
+}: {
+  coachEnabled?: boolean;
+}) {
+  const hasHydrated = useTeamStore((state) => state.hasHydrated);
+  const members = useTeamStore((state) => state.members);
+  const source = useTeamStore((state) => state.source);
+  const removeMember = useTeamStore((state) => state.removeMember);
+  const clearTeam = useTeamStore((state) => state.clearTeam);
+  const setTeam = useTeamStore((state) => state.setTeam);
+  const setSource = useTeamStore((state) => state.setSource);
+
+  if (!hasHydrated) {
+    return (
+      <ul className={SLOTS_GRID} role="status" aria-label="Loading your team">
+        {Array.from({ length: MAX_TEAM_SIZE }, (_, index) => (
+          <li
+            key={index}
+            className="bg-muted aspect-[3/4] animate-pulse rounded-3xl"
+          />
+        ))}
+      </ul>
+    );
+  }
+
+  if (members.length === 0) {
+    return (
+      <EmptyState
+        icon={<Users />}
+        title="Your team is empty"
+        description="Browse the Pokédex and add up to six Pokémon to start building your team."
+      >
+        <Link href="/pokemon" className={buttonVariants({ size: 'lg' })}>
+          Explore the Pokédex
+        </Link>
+      </EmptyState>
+    );
+  }
+
+  function handleRemove(pokemon: PokemonSummary) {
+    removeMember(pokemon.id);
+    toast(`${formatPokemonName(pokemon.name)} left your team.`);
+  }
+
+  function handleClear() {
+    const previousMembers = members;
+    const previousSource = source;
+    clearTeam();
+    toast('Your team has been cleared.', {
+      action: {
+        label: 'Undo',
+        onClick: () => {
+          setTeam(previousMembers);
+          setSource(previousSource);
+        },
+      },
+    });
+  }
+
+  const emptySlots = MAX_TEAM_SIZE - members.length;
+
+  return (
+    <div className="space-y-12">
+      <section aria-labelledby="team-members" className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="team-members" className="text-2xl font-semibold">
+            Your Pokémon{' '}
+            <span className="text-muted-foreground tabular-nums">
+              ({members.length}/{MAX_TEAM_SIZE})
+            </span>
+          </h2>
+          <Button type="button" variant="outline" onClick={handleClear}>
+            <Trash2 data-icon="inline-start" />
+            Clear team
+          </Button>
+        </div>
+        <ul className={SLOTS_GRID}>
+          {members.map((pokemon) => (
+            <li key={pokemon.id}>
+              <TeamMemberCard pokemon={pokemon} onRemove={handleRemove} />
+            </li>
+          ))}
+          {Array.from({ length: emptySlots }, (_, index) => (
+            <li key={`empty-${index}`}>
+              <EmptySlot />
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* Re-mounting when the source changes resets the name field. */}
+      <SaveTeamPanel key={source?.id ?? 'new-team'} />
+
+      {coachEnabled ? <ProfessorOakPanel /> : null}
+
+      <TeamAnalysisPanel members={members} />
+    </div>
+  );
+}
