@@ -19,7 +19,7 @@ export function PokemonCard({ pokemon, eager = false }: PokemonCardProps) {
 
   return (
     // The name link is stretched over the whole card, so the card stays a single tab stop.
-    <article className="group bg-card ring-border has-[a:focus-visible]:ring-ring relative flex h-full flex-col overflow-hidden rounded-3xl shadow-sm ring-1 transition hover:-translate-y-1 hover:shadow-lg has-[a:focus-visible]:ring-2">
+    <article className="group bg-card border-border has-[a:focus-visible]:ring-ring relative flex h-full flex-col overflow-hidden rounded-2xl border shadow-xs transition hover:-translate-y-0.5 hover:shadow-md has-[a:focus-visible]:ring-2">
       <div
         className={cn(
           'relative flex aspect-square items-center justify-center',

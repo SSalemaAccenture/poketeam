@@ -17,7 +17,7 @@ export function TeamMemberCard({ pokemon, onRemove }: TeamMemberCardProps) {
   const name = formatPokemonName(pokemon.name);
 
   return (
-    <article className="bg-card ring-border relative flex h-full flex-col overflow-hidden rounded-3xl shadow-sm ring-1">
+    <article className="bg-card border-border relative flex h-full flex-col overflow-hidden rounded-2xl border shadow-xs">
       <div
         className={cn(
           'flex aspect-square items-center justify-center',

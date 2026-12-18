@@ -60,7 +60,7 @@ export function SavedTeamCard({
   const inputId = `team-name-${team.id}`;
 
   return (
-    <article className="bg-card ring-border flex h-full flex-col gap-4 rounded-3xl p-5 shadow-sm ring-1">
+    <article className="bg-card border-border flex h-full flex-col gap-4 rounded-2xl border p-5 shadow-xs">
       {mode === 'rename' ? (
         <form onSubmit={handleRename} noValidate className="space-y-2">
           <label htmlFor={inputId} className="sr-only">

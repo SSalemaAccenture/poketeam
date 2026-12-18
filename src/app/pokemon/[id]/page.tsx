@@ -75,16 +75,10 @@ export default async function PokemonDetailsPage(
       <article className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12">
         <div
           className={cn(
-            'relative flex aspect-square items-center justify-center overflow-hidden rounded-[2rem]',
+            'flex aspect-square items-center justify-center overflow-hidden rounded-2xl',
             TYPE_STYLES[pokemon.types[0]].tint
           )}
         >
-          <span
-            aria-hidden="true"
-            className="font-heading text-foreground/10 absolute top-4 left-6 text-6xl font-bold sm:text-7xl"
-          >
-            {formatPokedexNumber(pokemon.id)}
-          </span>
           {pokemon.image ? (
             <Image
               src={pokemon.image}
@@ -93,7 +87,7 @@ export default async function PokemonDetailsPage(
               height={420}
               sizes="(min-width: 1024px) 420px, 80vw"
               preload
-              className="relative size-4/5 object-contain drop-shadow-xl"
+              className="size-4/5 object-contain drop-shadow-xl"
             />
           ) : null}
         </div>
@@ -112,7 +106,7 @@ export default async function PokemonDetailsPage(
             <ul className="flex flex-wrap gap-2" aria-label="Types">
               {pokemon.types.map((type) => (
                 <li key={type}>
-                  <TypeBadge type={type} />
+                  <TypeBadge type={type} size="md" />
                 </li>
               ))}
             </ul>

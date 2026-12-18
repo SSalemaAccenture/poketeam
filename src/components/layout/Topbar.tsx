@@ -57,7 +57,11 @@ export function Topbar() {
               const isActive = isActiveLink(pathname, link.href);
 
               return (
-                <li key={link.href}>
+                // On small screens the logo already links home, which leaves room for the user menu.
+                <li
+                  key={link.href}
+                  className={link.href === '/' ? 'max-sm:hidden' : undefined}
+                >
                   <Link
                     href={link.href}
                     aria-current={isActive ? 'page' : undefined}

@@ -15,7 +15,7 @@ import { useAuthStore } from '@/store/auth-store';
 import { useTeamStore } from '@/store/team-store';
 
 const PANEL_CLASSES =
-  'space-y-4 rounded-3xl bg-card p-6 shadow-sm ring-1 ring-border';
+  'space-y-4 rounded-2xl border border-border bg-card p-5 shadow-xs sm:p-6';
 
 function getErrorMessage(error: unknown): string {
   if (error instanceof ApiError && error.status === 401) {

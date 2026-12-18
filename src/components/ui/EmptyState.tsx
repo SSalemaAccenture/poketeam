@@ -16,7 +16,7 @@ export function EmptyState({
   children,
 }: EmptyStateProps) {
   return (
-    <div className="border-border bg-card/70 flex flex-col items-center gap-3 rounded-3xl border-2 border-dashed px-6 py-12 text-center">
+    <div className="border-border bg-card/70 flex flex-col items-center gap-3 rounded-2xl border-2 border-dashed px-6 py-12 text-center">
       <div className="bg-secondary text-primary flex size-14 items-center justify-center rounded-full [&_svg]:size-7">
         {icon}
       </div>

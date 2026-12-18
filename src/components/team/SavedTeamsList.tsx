@@ -30,7 +30,7 @@ export function SavedTeamsList() {
         aria-label="Loading your teams"
       >
         {Array.from({ length: 3 }, (_, index) => (
-          <li key={index} className="bg-muted h-56 animate-pulse rounded-3xl" />
+          <li key={index} className="bg-muted h-56 animate-pulse rounded-2xl" />
         ))}
       </ul>
     );

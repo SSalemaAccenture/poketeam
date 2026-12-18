@@ -16,7 +16,7 @@ export function AuthCard({
   footer,
 }: AuthCardProps) {
   return (
-    <div className="bg-card ring-border mx-auto w-full max-w-md space-y-6 rounded-[2rem] p-6 shadow-sm ring-1 sm:p-8">
+    <div className="bg-card border-border mx-auto w-full max-w-md space-y-6 rounded-2xl border p-6 shadow-xs sm:p-8">
       <div className="space-y-2 text-center">
         <PokeballIcon className="text-foreground mx-auto size-12" />
         <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>

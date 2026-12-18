@@ -8,7 +8,7 @@ export function PokemonGridSkeleton({ count = 10 }: { count?: number }) {
         {Array.from({ length: count }, (_, index) => (
           <li
             key={index}
-            className="bg-card ring-border overflow-hidden rounded-3xl ring-1"
+            className="bg-card border-border overflow-hidden rounded-2xl border"
           >
             <div className="bg-muted aspect-square animate-pulse" />
             <div className="space-y-2 p-4">
