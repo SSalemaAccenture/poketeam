@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { analyzeTeam, getDamageMultiplier } from '@/lib/type-chart';
+import {
+  analyzeTeam,
+  formatMultiplier,
+  getDamageMultiplier,
+  getTeamVerdict,
+} from '@/lib/type-chart';
 import type { PokemonSummary, PokemonType } from '@/schemas/pokemon';
 
 function member(id: number, types: PokemonType[]): PokemonSummary {
@@ -33,9 +38,9 @@ describe('analyzeTeam', () => {
 
     // Electric and Rock hit all three; Water hits two but Gyarados resists it.
     expect(threats).toEqual([
-      { type: 'electric', weak: 3, resistant: 0 },
-      { type: 'rock', weak: 3, resistant: 0 },
-      { type: 'water', weak: 2, resistant: 1 },
+      { type: 'electric', multipliers: [2, 4, 2], weak: 3, resistant: 0 },
+      { type: 'rock', multipliers: [4, 2, 4], weak: 3, resistant: 0 },
+      { type: 'water', multipliers: [2, 0.5, 2], weak: 2, resistant: 1 },
     ]);
   });
 
@@ -44,6 +49,7 @@ describe('analyzeTeam', () => {
 
     expect(matchups.find((matchup) => matchup.type === 'ground')).toEqual({
       type: 'ground',
+      multipliers: [0],
       weak: 0,
       resistant: 1,
     });
@@ -60,5 +66,36 @@ describe('analyzeTeam', () => {
 
   it('returns no threats for an empty team', () => {
     expect(analyzeTeam([]).threats).toEqual([]);
+  });
+});
+
+describe('getTeamVerdict', () => {
+  it('names the two biggest threats', () => {
+    const analysis = analyzeTeam([
+      member(6, ['fire', 'flying']),
+      member(130, ['water', 'flying']),
+    ]);
+
+    expect(getTeamVerdict(analysis)).toBe(
+      'Watch out for Electric and Rock attacks: they hit several of your Pokémon hard.'
+    );
+  });
+
+  it('praises a balanced team', () => {
+    expect(getTeamVerdict(analyzeTeam([member(25, ['electric'])]))).toMatch(
+      /^Well balanced/
+    );
+  });
+});
+
+describe('formatMultiplier', () => {
+  it.each([
+    [4, '×4'],
+    [2, '×2'],
+    [0.5, '×½'],
+    [0.25, '×¼'],
+    [0, '×0'],
+  ])('writes %d as %s', (multiplier, expected) => {
+    expect(formatMultiplier(multiplier)).toBe(expected);
   });
 });
