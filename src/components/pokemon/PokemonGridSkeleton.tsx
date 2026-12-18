@@ -1,0 +1,23 @@
+import { GRID_CLASSES } from '@/components/pokemon/PokemonGrid';
+
+/** Placeholder grid displayed while the Pokédex is loading. */
+export function PokemonGridSkeleton({ count = 10 }: { count?: number }) {
+  return (
+    <div role="status" aria-label="Loading Pokémon">
+      <ul className={GRID_CLASSES} aria-hidden="true">
+        {Array.from({ length: count }, (_, index) => (
+          <li
+            key={index}
+            className="bg-card ring-border overflow-hidden rounded-3xl ring-1"
+          >
+            <div className="bg-muted aspect-square animate-pulse" />
+            <div className="space-y-2 p-4">
+              <div className="bg-muted h-5 w-2/3 animate-pulse rounded-full" />
+              <div className="bg-muted h-4 w-1/3 animate-pulse rounded-full" />
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
