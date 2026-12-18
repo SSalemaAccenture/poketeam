@@ -5,6 +5,8 @@ import { Toaster } from 'sonner';
 import { Footer } from '@/components/layout/Footer';
 import { StoreInitializer } from '@/components/layout/StoreInitializer';
 import { Topbar } from '@/components/layout/Topbar';
+import { ProfessorOakWidget } from '@/components/oak/ProfessorOakWidget';
+import { isCoachEnabled } from '@/lib/server/env';
 import { cn } from '@/lib/utils';
 
 import './globals.css';
@@ -43,7 +45,8 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         </main>
         <Footer />
         <StoreInitializer />
-        <Toaster position="bottom-right" richColors closeButton />
+        {isCoachEnabled() ? <ProfessorOakWidget /> : null}
+        <Toaster position="top-center" richColors closeButton />
       </body>
     </html>
   );

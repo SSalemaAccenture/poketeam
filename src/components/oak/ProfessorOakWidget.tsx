@@ -1,0 +1,168 @@
+'use client';
+
+import { RotateCcw, X } from 'lucide-react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { type KeyboardEvent, useEffect, useRef } from 'react';
+
+import { OakAvatar } from '@/components/oak/OakAvatar';
+import { OakComposer } from '@/components/oak/OakComposer';
+import { OakConversation } from '@/components/oak/OakConversation';
+import { buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { useAuthStore } from '@/store/auth-store';
+import { REVIEW_PROMPT, useOakStore } from '@/store/oak-store';
+import { useTeamStore } from '@/store/team-store';
+
+const ICON_BUTTON =
+  'flex size-9 items-center justify-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+
+/** Floating chat with Professor Oak, available on every page. */
+export function ProfessorOakWidget() {
+  const pathname = usePathname();
+  const launcherRef = useRef<HTMLButtonElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+
+  const isOpen = useOakStore((state) => state.isOpen);
+  const entries = useOakStore((state) => state.entries);
+  const status = useOakStore((state) => state.status);
+  const error = useOakStore((state) => state.error);
+  const remaining = useOakStore((state) => state.remainingRequests);
+  const { open, close, send, retry, reset } = useOakStore.getState();
+
+  const user = useAuthStore((state) => state.user);
+  const members = useTeamStore((state) => state.members);
+  const teamIds = members.map((member) => member.id);
+
+  useEffect(() => {
+    if (isOpen) {
+      inputRef.current?.focus();
+    }
+  }, [isOpen]);
+
+  function handleClose() {
+    close();
+    launcherRef.current?.focus();
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key === 'Escape') {
+      handleClose();
+    }
+  }
+
+  const quickPrompts = [
+    ...(members.length > 0 ? [REVIEW_PROMPT] : []),
+    'Build me a balanced team',
+    "I need a team to beat Brock's Rock Pokémon",
+  ];
+
+  return (
+    <>
+      {isOpen ? (
+        <div
+          id="professor-oak"
+          role="dialog"
+          aria-modal="false"
+          aria-labelledby="professor-oak-title"
+          onKeyDown={handleKeyDown}
+          className="border-border bg-card fixed inset-x-2 top-20 bottom-2 z-50 flex flex-col overflow-hidden rounded-2xl border shadow-2xl sm:inset-x-auto sm:top-auto sm:right-5 sm:bottom-24 sm:h-[min(620px,calc(100vh-8rem))] sm:w-[400px]"
+        >
+          <header className="border-border flex items-center gap-3 border-b px-4 py-3">
+            <OakAvatar className="size-10" />
+            <div className="min-w-0 flex-1">
+              <h2
+                id="professor-oak-title"
+                className="font-heading text-base leading-tight font-semibold"
+              >
+                Professor Oak
+              </h2>
+              <p className="text-muted-foreground text-xs">Pokémon Professor</p>
+            </div>
+            {entries.length > 0 ? (
+              <button
+                type="button"
+                onClick={reset}
+                aria-label="Start a new conversation"
+                title="New conversation"
+                className={ICON_BUTTON}
+              >
+                <RotateCcw aria-hidden="true" className="size-4" />
+              </button>
+            ) : null}
+            <button
+              type="button"
+              onClick={handleClose}
+              aria-label="Close Professor Oak"
+              className={ICON_BUTTON}
+            >
+              <X aria-hidden="true" className="size-5" />
+            </button>
+          </header>
+
+          <div className="flex-1 overflow-y-auto px-4 py-4">
+            {user ? (
+              <OakConversation
+                entries={entries}
+                status={status}
+                error={error}
+                onRetry={() => void retry(teamIds)}
+                quickPrompts={quickPrompts}
+                onQuickPrompt={(prompt) => void send(prompt, teamIds)}
+              />
+            ) : (
+              <div className="space-y-4">
+                <div className="flex items-start gap-2.5">
+                  <OakAvatar className="mt-0.5 size-8" />
+                  <p className="bg-muted rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-sm">
+                    Hello there! Log in so I can look at your team and help you
+                    build a new one.
+                  </p>
+                </div>
+                <Link
+                  href={`/login?next=${encodeURIComponent(pathname)}`}
+                  onClick={close}
+                  className={cn(buttonVariants(), 'ml-10.5')}
+                >
+                  Log in to chat
+                </Link>
+              </div>
+            )}
+          </div>
+
+          {user ? (
+            <footer className="border-border space-y-2 border-t px-4 py-3">
+              <OakComposer
+                onSend={(message) => void send(message, teamIds)}
+                disabled={status === 'loading'}
+                inputRef={inputRef}
+              />
+              <p className="text-muted-foreground text-[0.7rem]">
+                AI answers powered by Claude can be wrong.
+                {remaining !== null
+                  ? ` ${remaining} message${remaining === 1 ? '' : 's'} left this hour.`
+                  : ''}
+              </p>
+            </footer>
+          ) : null}
+        </div>
+      ) : null}
+
+      <button
+        ref={launcherRef}
+        type="button"
+        onClick={isOpen ? handleClose : open}
+        aria-expanded={isOpen}
+        aria-controls={isOpen ? 'professor-oak' : undefined}
+        aria-label={isOpen ? 'Close Professor Oak' : 'Chat with Professor Oak'}
+        title="Chat with Professor Oak"
+        className={cn(
+          'bg-card ring-border focus-visible:outline-ring fixed right-5 bottom-5 z-50 flex rounded-full p-1 shadow-lg ring-1 transition hover:scale-105 hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-4',
+          isOpen && 'max-sm:hidden'
+        )}
+      >
+        <OakAvatar className="size-14" />
+      </button>
+    </>
+  );
+}

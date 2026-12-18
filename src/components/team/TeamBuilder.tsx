@@ -4,7 +4,7 @@ import { Plus, Trash2, Users } from 'lucide-react';
 import Link from 'next/link';
 import { toast } from 'sonner';
 
-import { ProfessorOakPanel } from '@/components/team/ProfessorOakPanel';
+import { AskOakButton } from '@/components/oak/AskOakButton';
 import { SaveTeamPanel } from '@/components/team/SaveTeamPanel';
 import { TeamAnalysisPanel } from '@/components/team/TeamAnalysisPanel';
 import { TeamMemberCard } from '@/components/team/TeamMemberCard';
@@ -20,7 +20,7 @@ function EmptySlot() {
   return (
     <Link
       href="/pokemon"
-      className="border-border text-muted-foreground hover:border-primary hover:text-primary focus-visible:outline-ring flex h-full min-h-48 flex-col items-center justify-center gap-2 rounded-3xl border-2 border-dashed text-sm transition focus-visible:outline-2 focus-visible:outline-offset-2"
+      className="border-border text-muted-foreground hover:border-primary hover:text-primary focus-visible:outline-ring flex h-full min-h-48 flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed text-sm transition focus-visible:outline-2 focus-visible:outline-offset-2"
     >
       <Plus aria-hidden="true" className="size-6" />
       Add a Pokémon
@@ -47,7 +47,7 @@ export function TeamBuilder({
         {Array.from({ length: MAX_TEAM_SIZE }, (_, index) => (
           <li
             key={index}
-            className="bg-muted aspect-[3/4] animate-pulse rounded-3xl"
+            className="bg-muted aspect-[3/4] animate-pulse rounded-2xl"
           />
         ))}
       </ul>
@@ -100,10 +100,13 @@ export function TeamBuilder({
               ({members.length}/{MAX_TEAM_SIZE})
             </span>
           </h2>
-          <Button type="button" variant="outline" onClick={handleClear}>
-            <Trash2 data-icon="inline-start" />
-            Clear team
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            {coachEnabled ? <AskOakButton /> : null}
+            <Button type="button" variant="outline" onClick={handleClear}>
+              <Trash2 data-icon="inline-start" />
+              Clear team
+            </Button>
+          </div>
         </div>
         <ul className={SLOTS_GRID}>
           {members.map((pokemon) => (
@@ -121,8 +124,6 @@ export function TeamBuilder({
 
       {/* Re-mounting when the source changes resets the name field. */}
       <SaveTeamPanel key={source?.id ?? 'new-team'} />
-
-      {coachEnabled ? <ProfessorOakPanel /> : null}
 
       <TeamAnalysisPanel members={members} />
     </div>

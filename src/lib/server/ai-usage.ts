@@ -3,7 +3,7 @@ import 'server-only';
 import { ObjectId } from 'mongodb';
 
 import { ensureIndex, getDb } from '@/lib/server/db';
-import { COACH_REQUESTS_PER_HOUR } from '@/schemas/coach';
+import { OAK_MESSAGES_PER_HOUR } from '@/schemas/professor-oak';
 
 const ONE_HOUR_IN_SECONDS = 60 * 60;
 
@@ -25,10 +25,10 @@ async function getUsageCollection() {
 }
 
 /**
- * Records one AI request for the user, unless they already used their hourly quota.
+ * Records one message to Professor Oak for the user, unless they already used their hourly quota.
  * Each call costs money, so this protects the API key from abuse.
  */
-export async function consumeCoachRequest(
+export async function consumeOakRequest(
   userId: string
 ): Promise<{ allowed: boolean; remaining: number; usageId?: ObjectId }> {
   const usage = await getUsageCollection();
@@ -39,7 +39,7 @@ export async function consumeCoachRequest(
     userId: owner,
     createdAt: { $gte: since },
   });
-  if (used >= COACH_REQUESTS_PER_HOUR) {
+  if (used >= OAK_MESSAGES_PER_HOUR) {
     return { allowed: false, remaining: 0 };
   }
 
@@ -49,13 +49,13 @@ export async function consumeCoachRequest(
   });
   return {
     allowed: true,
-    remaining: COACH_REQUESTS_PER_HOUR - used - 1,
+    remaining: OAK_MESSAGES_PER_HOUR - used - 1,
     usageId: insertedId,
   };
 }
 
 /** Gives the request back when the AI failed: users shouldn't pay for our errors. */
-export async function refundCoachRequest(usageId: ObjectId): Promise<void> {
+export async function refundOakRequest(usageId: ObjectId): Promise<void> {
   const usage = await getUsageCollection();
   await usage.deleteOne({ _id: usageId });
 }

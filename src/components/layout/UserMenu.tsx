@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/store/auth-store';
+import { useOakStore } from '@/store/oak-store';
 import { useTeamStore } from '@/store/team-store';
 
 const PILL_CLASSES =
@@ -26,6 +27,8 @@ export function UserMenu() {
       await logout();
       // The draft team stays, but it is no longer linked to this account's saved team.
       setTeamSource(null);
+      useOakStore.getState().reset();
+      useOakStore.getState().close();
       toast('You are logged out. See you soon!');
       router.push('/');
       router.refresh();
