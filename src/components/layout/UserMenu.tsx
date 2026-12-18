@@ -1,0 +1,90 @@
+'use client';
+
+import { BookMarked, LogOut } from 'lucide-react';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { toast } from 'sonner';
+
+import { cn } from '@/lib/utils';
+import { useAuthStore } from '@/store/auth-store';
+import { useTeamStore } from '@/store/team-store';
+
+const PILL_CLASSES =
+  'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';
+
+/** Log in link, or the user's saved teams and a log out button. */
+export function UserMenu() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const user = useAuthStore((state) => state.user);
+  const status = useAuthStore((state) => state.status);
+  const logout = useAuthStore((state) => state.logout);
+  const setTeamSource = useTeamStore((state) => state.setSource);
+
+  async function handleLogout() {
+    try {
+      await logout();
+      // The draft team stays, but it is no longer linked to this account's saved team.
+      setTeamSource(null);
+      toast('You are logged out. See you soon!');
+      router.push('/');
+      router.refresh();
+    } catch {
+      toast.error('Logging out failed. Please try again.');
+    }
+  }
+
+  if (status === 'loading') {
+    return (
+      <span
+        aria-hidden="true"
+        className="h-8 w-16 animate-pulse rounded-full bg-white/20"
+      />
+    );
+  }
+
+  if (!user) {
+    return (
+      <Link
+        href="/login"
+        className={`${PILL_CLASSES} bg-white/15 text-white hover:bg-white/25`}
+      >
+        Log in
+      </Link>
+    );
+  }
+
+  const isMyTeamsActive = pathname === '/teams';
+
+  return (
+    <div className="flex items-center gap-1">
+      <span className="hidden text-sm text-white/85 lg:inline">
+        Hi, <strong className="text-white">{user.username}</strong>
+      </span>
+      <Link
+        href="/teams"
+        aria-current={isMyTeamsActive ? 'page' : undefined}
+        title="My teams"
+        className={cn(
+          PILL_CLASSES,
+          isMyTeamsActive
+            ? 'text-primary bg-white'
+            : 'text-white/85 hover:bg-white/15 hover:text-white'
+        )}
+      >
+        <BookMarked aria-hidden="true" className="size-4" />
+        <span className="max-sm:sr-only">My teams</span>
+      </Link>
+      <button
+        type="button"
+        onClick={handleLogout}
+        aria-label={`Log out ${user.username}`}
+        title="Log out"
+        className={`${PILL_CLASSES} text-white/85 hover:bg-white/15 hover:text-white`}
+      >
+        <LogOut aria-hidden="true" className="size-4" />
+        <span className="max-sm:sr-only">Log out</span>
+      </button>
+    </div>
+  );
+}
