@@ -4,8 +4,11 @@ import { Download, Pencil, Trash2 } from 'lucide-react';
 import Image from 'next/image';
 import { type FormEvent, useState } from 'react';
 
+import { TeamGradeBadge } from '@/components/team/TeamGradeBadge';
+import { TeamScoreBreakdown } from '@/components/team/TeamScoreBreakdown';
 import { Button } from '@/components/ui/button';
 import { formatPokemonName } from '@/lib/pokemon';
+import { scoreTeam } from '@/lib/team-score';
 import { TeamNameSchema, MAX_TEAM_SIZE, type SavedTeam } from '@/schemas/team';
 
 interface SavedTeamCardProps {
@@ -58,6 +61,7 @@ export function SavedTeamCard({
   }
 
   const inputId = `team-name-${team.id}`;
+  const score = scoreTeam(team.pokemon);
 
   return (
     <article className="bg-card border-border flex h-full flex-col gap-4 rounded-2xl border p-5 shadow-xs">
@@ -100,14 +104,25 @@ export function SavedTeamCard({
           </div>
         </form>
       ) : (
-        <header>
-          <h2 className="text-xl font-semibold break-words">{team.name}</h2>
-          <p className="text-muted-foreground text-sm">
-            {team.pokemon.length} Pokémon · Updated{' '}
-            <time dateTime={team.updatedAt}>
-              {dateFormatter.format(new Date(team.updatedAt))}
-            </time>
-          </p>
+        <header className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="text-xl font-semibold break-words">{team.name}</h2>
+            <p className="text-muted-foreground text-sm">
+              {team.pokemon.length} Pokémon · Updated{' '}
+              <time dateTime={team.updatedAt}>
+                {dateFormatter.format(new Date(team.updatedAt))}
+              </time>
+            </p>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <span
+              aria-hidden="true"
+              className="text-muted-foreground text-sm tabular-nums"
+            >
+              {score.total}/100
+            </span>
+            <TeamGradeBadge score={score} />
+          </div>
         </header>
       )}
 
@@ -136,6 +151,8 @@ export function SavedTeamCard({
           );
         })}
       </ul>
+
+      <TeamScoreBreakdown criteria={score.criteria} compact />
 
       <div className="mt-auto flex flex-wrap gap-2">
         {mode === 'confirm-delete' ? (

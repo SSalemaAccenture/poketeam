@@ -50,6 +50,9 @@ describe('SavedTeamsList', () => {
     ).toBeVisible();
     expect(screen.getByRole('heading', { name: 'Electric' })).toBeVisible();
     expect(screen.getByText('2 of 20 saved teams')).toBeVisible();
+    expect(
+      screen.getByRole('img', { name: 'Grade D, 30 out of 100' })
+    ).toBeVisible();
   });
 
   it('shows an empty state when nothing is saved', async () => {

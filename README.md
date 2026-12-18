@@ -10,6 +10,7 @@ Built for the Accenture React Academy, starting from the course's Next.js templa
 - **Pokémon details** — artwork, description, height, weight, abilities, base stats and previous/next navigation.
 - **Team builder** — add up to six Pokémon from any page. The team is shared across the app and survives a page refresh.
 - **Type analysis** — a plain-language verdict, the attack types to watch out for (with the Pokémon they threaten), attack coverage and a matchup chart (×4, ×2, ×½, ×¼, ×0) against all 18 types, updated live.
+- **Team rating** — a score out of 100 and an S to D grade, split into offense (types hit super-effectively), defense (types resisted, shared and ×4 weaknesses) and variety (distinct types, full team). Shown in the builder and on every saved team.
 - **Accounts** — sign up and log in with a username and password.
 - **Saved teams** — save, update, rename, load and delete teams stored in MongoDB ("My teams").
 - **Professor Oak (AI)** — a floating chat available on every page. Ask him to review your team (one-click swaps) or to build a team from an idea ("a water team to beat Brock") and load it into the builder.
@@ -205,7 +206,7 @@ Facts about the team (names, types, analysis) come from our own data and go in t
 ## Limitations and ideas
 
 - First generation only (151 Pokémon). The type chart uses the modern rules, including the Fairy type.
-- The type analysis is based on each Pokémon's own types, not on its moves.
+- The type analysis and the team rating are based on each Pokémon's own types, not on its moves or stats.
 - No password reset (no email by design) and no deployment or CI.
 - The AI quota is per user only. A public deployment would also need a global limit.
 

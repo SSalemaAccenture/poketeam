@@ -2,13 +2,16 @@ import { ShieldAlert, ShieldCheck } from 'lucide-react';
 
 import { MatchupChart } from '@/components/team/MatchupChart';
 import { TeamCoverage } from '@/components/team/TeamCoverage';
+import { TeamRatingPanel } from '@/components/team/TeamRatingPanel';
 import { TeamThreats } from '@/components/team/TeamThreats';
+import { scoreTeam } from '@/lib/team-score';
 import { analyzeTeam, getTeamVerdict } from '@/lib/type-chart';
 import type { PokemonSummary } from '@/schemas/pokemon';
 
 /** Explains, in plain language and with a chart, how the team holds up against every type. */
 export function TeamAnalysisPanel({ members }: { members: PokemonSummary[] }) {
   const analysis = analyzeTeam(members);
+  const score = scoreTeam(members, analysis);
   const hasThreats = analysis.threats.length > 0;
   const VerdictIcon = hasThreats ? ShieldAlert : ShieldCheck;
 
@@ -30,6 +33,8 @@ export function TeamAnalysisPanel({ members }: { members: PokemonSummary[] }) {
           {getTeamVerdict(analysis)}
         </p>
       </div>
+
+      <TeamRatingPanel score={score} />
 
       <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
         <TeamThreats threats={analysis.threats} members={members} />
