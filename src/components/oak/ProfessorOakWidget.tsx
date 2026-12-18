@@ -157,11 +157,20 @@ export function ProfessorOakWidget() {
         aria-label={isOpen ? 'Close Professor Oak' : 'Chat with Professor Oak'}
         title="Chat with Professor Oak"
         className={cn(
-          'bg-card ring-border focus-visible:outline-ring fixed right-5 bottom-5 z-50 flex rounded-full p-1 shadow-lg ring-1 transition hover:scale-105 hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-4',
+          'group focus-visible:outline-ring fixed right-5 bottom-5 z-50 flex size-18 items-center justify-center overflow-hidden rounded-full bg-white shadow-lg ring-2 ring-zinc-900 transition duration-300 hover:-rotate-12 hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-4',
           isOpen && 'max-sm:hidden'
         )}
       >
-        <OakAvatar className="size-14" />
+        {/* A Poké Ball: red top, white bottom, black band and Professor Oak as the button. */}
+        <span
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 h-1/2 bg-[#e3350d]"
+        />
+        <span
+          aria-hidden="true"
+          className="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 bg-zinc-900"
+        />
+        <OakAvatar className="relative size-14 ring-2 ring-zinc-900" />
       </button>
     </>
   );
