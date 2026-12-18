@@ -1,0 +1,58 @@
+import { ArrowLeft, ArrowRight } from 'lucide-react';
+import Link from 'next/link';
+
+import { formatPokedexNumber, formatPokemonName } from '@/lib/pokemon';
+import type { PokemonSummary } from '@/schemas/pokemon';
+
+interface PokemonNavigationProps {
+  previous: PokemonSummary | null;
+  next: PokemonSummary | null;
+}
+
+const LINK_CLASSES =
+  'group flex items-center gap-3 rounded-2xl bg-card px-4 py-3 shadow-sm ring-1 ring-border transition hover:ring-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+
+/** Links to the previous and next Pokémon in the Pokédex. */
+export function PokemonNavigation({ previous, next }: PokemonNavigationProps) {
+  return (
+    <nav aria-label="Pokédex navigation" className="flex justify-between gap-4">
+      {previous ? (
+        <Link href={`/pokemon/${previous.id}`} className={LINK_CLASSES}>
+          <ArrowLeft
+            aria-hidden="true"
+            className="size-5 transition group-hover:-translate-x-1"
+          />
+          <span>
+            <span className="text-muted-foreground block text-xs">
+              Previous · {formatPokedexNumber(previous.id)}
+            </span>
+            <span className="font-heading font-semibold">
+              {formatPokemonName(previous.name)}
+            </span>
+          </span>
+        </Link>
+      ) : (
+        <span />
+      )}
+      {next ? (
+        <Link
+          href={`/pokemon/${next.id}`}
+          className={`${LINK_CLASSES} text-right`}
+        >
+          <span>
+            <span className="text-muted-foreground block text-xs">
+              Next · {formatPokedexNumber(next.id)}
+            </span>
+            <span className="font-heading font-semibold">
+              {formatPokemonName(next.name)}
+            </span>
+          </span>
+          <ArrowRight
+            aria-hidden="true"
+            className="size-5 transition group-hover:translate-x-1"
+          />
+        </Link>
+      ) : null}
+    </nav>
+  );
+}
