@@ -67,6 +67,7 @@ Existing stores:
 
 - `team-store`: the team being built (persisted in `localStorage`, validated with Zod on rehydration)
 - `auth-store`: the logged-in user and the session loading status
+- `oak-store`: the conversation with Professor Oak (open state, messages, loading and error)
 
 Use local state (`useState` or a small hook) when only one component needs the data.
 
@@ -134,6 +135,7 @@ src/
 ├── app/                # Next.js App Router pages, layouts and API Route Handlers (app/api)
 ├── components/         # Reusable UI components
 │   ├── auth/
+│   ├── oak/
 │   ├── layout/
 │   ├── pokemon/
 │   ├── team/
