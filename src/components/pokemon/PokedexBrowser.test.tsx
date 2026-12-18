@@ -35,10 +35,12 @@ describe('PokedexBrowser', () => {
   it('filters the list by type', () => {
     renderBrowser();
 
-    fireEvent.change(screen.getByLabelText('Filter by type'), {
-      target: { value: 'fire' },
-    });
+    fireEvent.click(screen.getByRole('button', { name: 'Fire' }));
 
+    expect(screen.getByRole('button', { name: 'Fire' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
     expect(screen.getAllByRole('article')).toHaveLength(1);
     expect(screen.getByRole('link', { name: 'Charmander' })).toBeVisible();
   });
