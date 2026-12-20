@@ -4,10 +4,15 @@ import { ObjectId } from 'mongodb';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { POST } from '@/app/api/auth/login/route';
+import { hitRateLimit } from '@/lib/server/rate-limit';
 import { createSession } from '@/lib/server/session';
 import { findUserByUsername } from '@/lib/server/users';
 
 vi.mock('@/lib/server/session', () => ({ createSession: vi.fn() }));
+vi.mock('@/lib/server/rate-limit', () => ({
+  getClientIp: () => '127.0.0.1',
+  hitRateLimit: vi.fn(),
+}));
 vi.mock('@/lib/server/users', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/server/users')>()),
   findUserByUsername: vi.fn(),
@@ -26,6 +31,12 @@ function loginRequest(body: unknown, contentType = 'application/json') {
 describe('POST /api/auth/login', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
+    vi.mocked(hitRateLimit).mockResolvedValue({
+      allowed: true,
+      remaining: 9,
+      retryAfter: 900,
+      counterId: 'login',
+    });
     vi.mocked(findUserByUsername).mockImplementation(async (username) =>
       username === 'ash'
         ? {
@@ -47,33 +58,42 @@ describe('POST /api/auth/login', () => {
     expect(await response.json()).toEqual({
       user: { id: userId.toHexString(), username: 'ash' },
     });
-    expect(createSession).toHaveBeenCalledWith({
-      id: userId.toHexString(),
-      username: 'ash',
-    });
+    expect(createSession).toHaveBeenCalledWith(
+      { id: userId.toHexString(), username: 'ash' },
+      0
+    );
   });
 
-  it('rejects a wrong password with a generic message', async () => {
-    const response = await POST(
-      loginRequest({ username: 'ash', password: 'wrong-password' })
-    );
+  it('gives the same generic answer for a wrong password or an unknown user', async () => {
+    for (const credentials of [
+      { username: 'ash', password: 'wrong-password' },
+      { username: 'gary', password: 'pikachu123' },
+    ]) {
+      const response = await POST(loginRequest(credentials));
 
-    expect(response.status).toBe(401);
-    expect(await response.json()).toEqual({
-      error: 'Invalid username or password',
-    });
+      expect(response.status).toBe(401);
+      expect(await response.json()).toEqual({
+        error: 'Invalid username or password',
+      });
+    }
     expect(createSession).not.toHaveBeenCalled();
   });
 
-  it('gives the same answer for an unknown user', async () => {
+  it('blocks password guessing after too many attempts', async () => {
+    vi.mocked(hitRateLimit).mockResolvedValue({
+      allowed: false,
+      remaining: 0,
+      retryAfter: 600,
+      counterId: 'login',
+    });
+
     const response = await POST(
-      loginRequest({ username: 'gary', password: 'pikachu123' })
+      loginRequest({ username: 'ash', password: 'pikachu123' })
     );
 
-    expect(response.status).toBe(401);
-    expect(await response.json()).toEqual({
-      error: 'Invalid username or password',
-    });
+    expect(response.status).toBe(429);
+    expect(response.headers.get('Retry-After')).toBe('600');
+    expect(findUserByUsername).not.toHaveBeenCalled();
   });
 
   it('returns field errors for an incomplete body', async () => {

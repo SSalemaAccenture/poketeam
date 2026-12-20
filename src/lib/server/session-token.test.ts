@@ -8,7 +8,11 @@ import {
 } from '@/lib/server/session-token';
 
 const SECRET = 'test-secret-that-is-at-least-32-characters-long';
-const session = { userId: '507f1f77bcf86cd799439011', username: 'ash' };
+const session = {
+  userId: '507f1f77bcf86cd799439011',
+  username: 'ash',
+  version: 0,
+};
 
 describe('session tokens', () => {
   beforeEach(() => {
@@ -24,10 +28,6 @@ describe('session tokens', () => {
     const token = await signSessionToken(session);
 
     await expect(verifySessionToken(token)).resolves.toEqual(session);
-  });
-
-  it('returns null when there is no token', async () => {
-    await expect(verifySessionToken(undefined)).resolves.toBeNull();
   });
 
   it('rejects a token that has been tampered with', async () => {

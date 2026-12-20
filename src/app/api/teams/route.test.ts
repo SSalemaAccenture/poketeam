@@ -49,7 +49,11 @@ function postRequest(body: unknown) {
 describe('/api/teams', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(getSession).mockResolvedValue({ userId, username: 'ash' });
+    vi.mocked(getSession).mockResolvedValue({
+      userId,
+      username: 'ash',
+      version: 0,
+    });
     vi.mocked(countTeams).mockResolvedValue(0);
   });
 

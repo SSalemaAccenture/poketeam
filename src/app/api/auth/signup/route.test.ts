@@ -8,6 +8,15 @@ import { createUser } from '@/lib/server/users';
 
 vi.mock('@/lib/server/session', () => ({ createSession: vi.fn() }));
 vi.mock('@/lib/server/users', () => ({ createUser: vi.fn() }));
+vi.mock('@/lib/server/rate-limit', () => ({
+  getClientIp: () => '127.0.0.1',
+  hitRateLimit: async () => ({
+    allowed: true,
+    remaining: 4,
+    retryAfter: 3600,
+    counterId: 'signup',
+  }),
+}));
 // A low cost factor keeps the tests fast.
 vi.mock('@/lib/server/password', () => ({
   hashPassword: (password: string) => bcrypt.hash(password, 4),
@@ -43,7 +52,7 @@ describe('POST /api/auth/signup', () => {
     await expect(bcrypt.compare('starmie123', passwordHash)).resolves.toBe(
       true
     );
-    expect(createSession).toHaveBeenCalledWith(user);
+    expect(createSession).toHaveBeenCalledWith(user, 0);
   });
 
   it('returns 409 when the username is already taken', async () => {

@@ -3,13 +3,46 @@ import { type NextRequest, NextResponse } from 'next/server';
 import { SESSION_COOKIE, verifySessionToken } from '@/lib/server/session-token';
 
 const AUTH_PAGES = ['/login', '/signup'];
+const SAFE_METHODS = ['GET', 'HEAD', 'OPTIONS'];
 
 /**
- * Runs before the matched pages render. It is only a fast first check:
+ * CSRF protection: a request that changes data must come from this site.
+ * Browsers always send `Sec-Fetch-Site` and/or `Origin` on such requests.
+ */
+function isCrossSiteRequest(request: NextRequest): boolean {
+  const fetchSite = request.headers.get('sec-fetch-site');
+  if (fetchSite && fetchSite !== 'same-origin' && fetchSite !== 'none') {
+    return true;
+  }
+
+  const origin = request.headers.get('origin');
+  if (!origin) {
+    return false;
+  }
+  try {
+    return new URL(origin).host !== request.headers.get('host');
+  } catch {
+    return true;
+  }
+}
+
+/**
+ * Runs before the matched routes. For pages it is only a fast first check:
  * API routes still verify the session themselves before touching data.
  */
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  if (pathname.startsWith('/api/')) {
+    if (!SAFE_METHODS.includes(request.method) && isCrossSiteRequest(request)) {
+      return NextResponse.json(
+        { error: 'Cross-site requests are not allowed' },
+        { status: 403 }
+      );
+    }
+    return NextResponse.next();
+  }
+
   const session = await verifySessionToken(
     request.cookies.get(SESSION_COOKIE)?.value
   );
@@ -31,5 +64,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/teams/:path*', '/login', '/signup'],
+  matcher: ['/api/:path*', '/teams/:path*', '/login', '/signup'],
 };

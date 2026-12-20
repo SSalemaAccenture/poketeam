@@ -4,6 +4,8 @@ import { POKEDEX_SIZE, PokemonSummarySchema } from '@/schemas/pokemon';
 import { MAX_TEAM_SIZE } from '@/schemas/team';
 
 export const OAK_MESSAGES_PER_HOUR = 20;
+/** Global cap for all users together, so the API bill stays bounded. */
+export const OAK_MESSAGES_PER_DAY = 300;
 export const MAX_TRAINER_MESSAGE_LENGTH = 500;
 export const MAX_CHAT_HISTORY = 12;
 

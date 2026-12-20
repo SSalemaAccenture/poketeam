@@ -11,7 +11,6 @@ import {
 import { askProfessorOak } from '@/lib/server/professor-oak';
 import { getSession } from '@/lib/server/session';
 import {
-  OAK_MESSAGES_PER_HOUR,
   type OakAnswer,
   OakRequestSchema,
   type OakResponse,
@@ -40,10 +39,7 @@ export async function POST(request: Request) {
 
     const quota = await consumeOakRequest(session.userId);
     if (!quota.allowed) {
-      return jsonError(
-        429,
-        `Professor Oak needs a break: you can send up to ${OAK_MESSAGES_PER_HOUR} messages per hour.`
-      );
+      return jsonError(429, quota.error);
     }
 
     let answer: OakAnswer;
@@ -51,9 +47,7 @@ export async function POST(request: Request) {
       answer = await askProfessorOak(messages, team);
     } catch (aiError) {
       console.error(aiError);
-      if (quota.usageId) {
-        await refundOakRequest(quota.usageId);
-      }
+      await refundOakRequest(quota.counterIds);
       return jsonError(
         502,
         'Professor Oak could not answer right now. Please try again in a moment.'

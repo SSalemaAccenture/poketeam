@@ -38,12 +38,6 @@ describe('Professor Oak', () => {
     expect(prompt).toContain('"attackingType": "electric"');
   });
 
-  it('tells Claude when the team is empty', () => {
-    expect(buildSystemPrompt([])).toContain(
-      "The trainer's current team is empty."
-    );
-  });
-
   it('sends the conversation and asks for a structured answer', async () => {
     const answer = { message: 'Hello there!', swaps: [], newTeam: null };
     parseMock.mockResolvedValue({

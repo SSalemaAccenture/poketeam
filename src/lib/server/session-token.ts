@@ -9,11 +9,14 @@ export const SESSION_DURATION_SECONDS = 60 * 60 * 24 * 7;
 const SessionClaimsSchema = z.object({
   sub: z.string().min(1),
   username: z.string().min(1),
+  ver: z.number().int().nonnegative(),
 });
 
 export interface SessionPayload {
   userId: string;
   username: string;
+  /** The user's session version when the token was issued: logging out bumps it, revoking older tokens. */
+  version: number;
 }
 
 function getSecretKey(): Uint8Array {
@@ -24,8 +27,9 @@ function getSecretKey(): Uint8Array {
 export async function signSessionToken({
   userId,
   username,
+  version,
 }: SessionPayload): Promise<string> {
-  return new SignJWT({ username })
+  return new SignJWT({ username, ver: version })
     .setProtectedHeader({ alg: 'HS256' })
     .setSubject(userId)
     .setIssuedAt()
@@ -48,7 +52,11 @@ export async function verifySessionToken(
     const claims = SessionClaimsSchema.safeParse(payload);
 
     return claims.success
-      ? { userId: claims.data.sub, username: claims.data.username }
+      ? {
+          userId: claims.data.sub,
+          username: claims.data.username,
+          version: claims.data.ver,
+        }
       : null;
   } catch {
     return null;

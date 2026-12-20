@@ -1,5 +1,4 @@
 // @vitest-environment node
-import { ObjectId } from 'mongodb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { POST } from '@/app/api/professor-oak/route';
@@ -16,7 +15,7 @@ vi.mock('@/lib/server/ai-usage', () => ({
 vi.mock('@/lib/server/professor-oak', () => ({ askProfessorOak: vi.fn() }));
 vi.mock('@/lib/api/pokemon', () => ({ getPokemonSummaries: vi.fn() }));
 
-const usageId = new ObjectId();
+const counterIds = ['oak:user:user-1:0', 'oak:global:0'];
 
 function summary(id: number) {
   return { id, name: `pokemon-${id}`, types: ['normal' as const], image: null };
@@ -42,11 +41,12 @@ describe('POST /api/professor-oak', () => {
     vi.mocked(getSession).mockResolvedValue({
       userId: 'user-1',
       username: 'ash',
+      version: 0,
     });
     vi.mocked(consumeOakRequest).mockResolvedValue({
       allowed: true,
       remaining: 19,
-      usageId,
+      counterIds,
     });
     vi.mocked(getPokemonSummaries).mockImplementation(async (ids) =>
       ids.map(summary)
@@ -92,7 +92,7 @@ describe('POST /api/professor-oak', () => {
   it('stops users who used their hourly quota', async () => {
     vi.mocked(consumeOakRequest).mockResolvedValue({
       allowed: false,
-      remaining: 0,
+      error: 'Professor Oak needs a break.',
     });
 
     expect((await POST(oakRequest(askToBuild))).status).toBe(429);
@@ -151,6 +151,6 @@ describe('POST /api/professor-oak', () => {
     const response = await POST(oakRequest(askToBuild));
 
     expect(response.status).toBe(502);
-    expect(refundOakRequest).toHaveBeenCalledWith(usageId);
+    expect(refundOakRequest).toHaveBeenCalledWith(counterIds);
   });
 });

@@ -37,7 +37,11 @@ function patchRequest(body: unknown) {
 describe('/api/teams/:id', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(getSession).mockResolvedValue({ userId, username: 'ash' });
+    vi.mocked(getSession).mockResolvedValue({
+      userId,
+      username: 'ash',
+      version: 0,
+    });
   });
 
   it('renames a team of the logged-in user', async () => {
