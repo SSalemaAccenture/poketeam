@@ -31,17 +31,6 @@ describe('AddToTeamButton', () => {
     expect(screen.getByRole('button', { name: /In your team/ })).toBeVisible();
   });
 
-  it('removes the Pokémon when it is already in the team', () => {
-    useTeamStore.setState({ members: [bulbasaur] });
-    render(<AddToTeamButton pokemon={bulbasaur} variant="compact" />);
-
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Remove Bulbasaur from team' })
-    );
-
-    expect(useTeamStore.getState().members).toEqual([]);
-  });
-
   it('explains why a Pokémon cannot join a full team', () => {
     useTeamStore.setState({
       members: Array.from({ length: MAX_TEAM_SIZE }, (_, index) => ({

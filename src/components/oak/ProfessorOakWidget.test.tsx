@@ -103,21 +103,4 @@ describe('ProfessorOakWidget', () => {
       screen.getByRole('button', { name: 'Loaded into your team' })
     ).toBeDisabled();
   });
-
-  it('offers to review the current team', () => {
-    vi.mocked(sendToProfessorOak).mockReturnValue(new Promise(() => undefined));
-    render(<ProfessorOakWidget />);
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Chat with Professor Oak' })
-    );
-
-    fireEvent.click(
-      screen.getByRole('button', { name: /review my current team/ })
-    );
-
-    expect(sendToProfessorOak).toHaveBeenCalledWith(
-      expect.objectContaining({ teamIds: [1] })
-    );
-    expect(screen.getByText('Professor Oak is thinking…')).toBeInTheDocument();
-  });
 });

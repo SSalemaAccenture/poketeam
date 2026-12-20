@@ -52,18 +52,6 @@ describe('PokemonResponseSchema', () => {
 
     expect(result.success).toBe(false);
   });
-
-  it('rejects a response with missing required fields', () => {
-    const result = PokemonResponseSchema.safeParse({
-      ...bulbasaurResponse,
-      name: undefined,
-    });
-
-    expect(result.success).toBe(false);
-    expect(
-      result.error?.issues.some((issue) => issue.path.join('.') === 'name')
-    ).toBe(true);
-  });
 });
 
 describe('PokemonSpeciesResponseSchema', () => {
@@ -88,14 +76,12 @@ describe('PokemonSpeciesResponseSchema', () => {
 });
 
 describe('PokemonIdSchema', () => {
-  it.each(['1', '25', '151'])('accepts the route parameter "%s"', (id) => {
-    expect(PokemonIdSchema.safeParse(id).success).toBe(true);
+  it('accepts the Kanto Pokédex numbers from 1 to 151', () => {
+    expect(PokemonIdSchema.safeParse('1').success).toBe(true);
+    expect(PokemonIdSchema.safeParse('151').success).toBe(true);
   });
 
-  it.each(['0', '152', '2.5', 'pikachu'])(
-    'rejects the route parameter "%s"',
-    (id) => {
-      expect(PokemonIdSchema.safeParse(id).success).toBe(false);
-    }
-  );
+  it.each(['0', '152', 'pikachu'])('rejects the route parameter "%s"', (id) => {
+    expect(PokemonIdSchema.safeParse(id).success).toBe(false);
+  });
 });

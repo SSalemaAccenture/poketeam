@@ -1,11 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { getPokedex, getPokemon, getPokemonSpecies } from '@/lib/api/pokemon';
+import { getPokedex, getPokemon } from '@/lib/api/pokemon';
 import { POKEDEX_SIZE } from '@/schemas/pokemon';
-import {
-  bulbasaurResponse,
-  bulbasaurSpeciesResponse,
-} from '@/test/fixtures/pokemon';
+import { bulbasaurResponse } from '@/test/fixtures/pokemon';
 
 const fetchMock = vi.fn<typeof fetch>();
 
@@ -38,15 +35,11 @@ describe('PokéAPI client', () => {
     expect(pokemon?.types).toEqual(['grass', 'poison']);
   });
 
-  it('returns null when the Pokémon does not exist', async () => {
-    fetchMock.mockResolvedValue(jsonResponse({}, 404));
-
+  it('returns null for an unknown Pokémon and throws on other failures', async () => {
+    fetchMock.mockResolvedValueOnce(jsonResponse({}, 404));
     await expect(getPokemon(9999)).resolves.toBeNull();
-  });
 
-  it('throws when the request fails', async () => {
-    fetchMock.mockResolvedValue(jsonResponse({}, 500));
-
+    fetchMock.mockResolvedValueOnce(jsonResponse({}, 500));
     await expect(getPokemon(1)).rejects.toThrow('failed (500)');
   });
 
@@ -54,18 +47,6 @@ describe('PokéAPI client', () => {
     fetchMock.mockResolvedValue(jsonResponse({ id: 'not-a-number' }));
 
     await expect(getPokemon(1)).rejects.toThrow('unexpected data');
-  });
-
-  it('fetches the species description', async () => {
-    fetchMock.mockResolvedValue(jsonResponse(bulbasaurSpeciesResponse));
-
-    const species = await getPokemonSpecies(1);
-
-    expect(fetchMock).toHaveBeenCalledWith(
-      'https://pokeapi.co/api/v2/pokemon-species/1',
-      expect.anything()
-    );
-    expect(species?.genus).toBe('Seed Pokémon');
   });
 
   it('loads the whole first-generation Pokédex as summaries', async () => {

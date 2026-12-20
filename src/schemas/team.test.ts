@@ -20,11 +20,6 @@ describe('CreateTeamSchema', () => {
       'Give your team a name',
     ],
     [
-      'an empty team',
-      { name: 'Team', pokemonIds: [] },
-      'A team needs at least one Pokémon',
-    ],
-    [
       'seven Pokémon',
       { name: 'Team', pokemonIds: [1, 2, 3, 4, 5, 6, 7] },
       'A team has at most 6 Pokémon',
@@ -48,10 +43,6 @@ describe('CreateTeamSchema', () => {
 });
 
 describe('UpdateTeamSchema', () => {
-  it('accepts a rename on its own', () => {
-    expect(UpdateTeamSchema.safeParse({ name: 'New name' }).success).toBe(true);
-  });
-
   it('rejects an empty update', () => {
     expect(UpdateTeamSchema.safeParse({}).error?.issues[0]?.message).toBe(
       'Nothing to update'

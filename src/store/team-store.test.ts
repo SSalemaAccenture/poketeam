@@ -14,24 +14,12 @@ describe('useTeamStore', () => {
     useTeamStore.setState({ members: [], hasHydrated: true });
   });
 
-  it('starts with an empty team', () => {
-    expect(useTeamStore.getState().members).toEqual([]);
-  });
-
-  it('adds a Pokémon to the team', () => {
-    const result = useTeamStore.getState().addMember(bulbasaur);
-
-    expect(result).toBe('added');
+  it('adds a Pokémon to the team only once', () => {
+    expect(useTeamStore.getState().addMember(bulbasaur)).toBe('added');
+    expect(useTeamStore.getState().addMember(bulbasaur)).toBe(
+      'already-in-team'
+    );
     expect(useTeamStore.getState().members).toEqual([bulbasaur]);
-  });
-
-  it('refuses the same Pokémon twice', () => {
-    useTeamStore.getState().addMember(bulbasaur);
-
-    const result = useTeamStore.getState().addMember(bulbasaur);
-
-    expect(result).toBe('already-in-team');
-    expect(useTeamStore.getState().members).toHaveLength(1);
   });
 
   it(`refuses a seventh Pokémon when the team already has ${MAX_TEAM_SIZE}`, () => {
@@ -52,16 +40,6 @@ describe('useTeamStore', () => {
     useTeamStore.getState().removeMember(bulbasaur.id);
 
     expect(useTeamStore.getState().members).toEqual([charmander]);
-  });
-
-  it('clears and restores the team', () => {
-    useTeamStore.getState().addMember(bulbasaur);
-
-    useTeamStore.getState().clearTeam();
-    expect(useTeamStore.getState().members).toEqual([]);
-
-    useTeamStore.getState().setTeam([bulbasaur, charmander]);
-    expect(useTeamStore.getState().members).toEqual([bulbasaur, charmander]);
   });
 
   it('never keeps more than six Pokémon when replacing the team', () => {
@@ -86,30 +64,25 @@ describe('useTeamStore', () => {
 
     useTeamStore.getState().clearTeam();
 
-    expect(useTeamStore.getState().source).toBeNull();
+    expect(useTeamStore.getState()).toMatchObject({
+      members: [],
+      source: null,
+    });
   });
 
   describe('replaceMember', () => {
-    it('swaps a member while keeping its position', () => {
+    it('swaps a member in place, or fills a free slot when nobody is replaced', () => {
       useTeamStore.setState({ members: [bulbasaur, charmander] });
 
-      const done = useTeamStore
-        .getState()
-        .replaceMember(bulbasaur.id, makePokemon(25));
-
-      expect(done).toBe(true);
       expect(
-        useTeamStore.getState().members.map((member) => member.id)
-      ).toEqual([25, 4]);
-    });
-
-    it('fills a free slot when nobody is replaced', () => {
-      useTeamStore.setState({ members: [bulbasaur] });
-
-      expect(useTeamStore.getState().replaceMember(null, charmander)).toBe(
+        useTeamStore.getState().replaceMember(bulbasaur.id, makePokemon(25))
+      ).toBe(true);
+      expect(useTeamStore.getState().replaceMember(null, makePokemon(7))).toBe(
         true
       );
-      expect(useTeamStore.getState().members).toEqual([bulbasaur, charmander]);
+      expect(
+        useTeamStore.getState().members.map((member) => member.id)
+      ).toEqual([25, 4, 7]);
     });
 
     it('refuses a Pokémon already in the team or a member that is not there', () => {

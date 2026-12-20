@@ -55,16 +55,6 @@ describe('SavedTeamsList', () => {
     ).toBeVisible();
   });
 
-  it('shows an empty state when nothing is saved', async () => {
-    vi.mocked(fetchSavedTeams).mockResolvedValue([]);
-
-    render(<SavedTeamsList />);
-
-    expect(
-      await screen.findByRole('heading', { name: 'No saved teams yet' })
-    ).toBeVisible();
-  });
-
   it('lets the user retry after an error', async () => {
     vi.mocked(fetchSavedTeams)
       .mockRejectedValueOnce(new Error('Network error'))

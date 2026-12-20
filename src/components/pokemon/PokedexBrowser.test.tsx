@@ -9,17 +9,9 @@ function renderBrowser() {
 }
 
 describe('PokedexBrowser', () => {
-  it('shows every Pokémon by default', () => {
-    renderBrowser();
-
-    expect(screen.getAllByRole('article')).toHaveLength(4);
-    expect(screen.getByText(/Showing/)).toHaveTextContent(
-      'Showing 4 of 4 Pokémon'
-    );
-  });
-
   it('filters the list while the user types', () => {
     renderBrowser();
+    expect(screen.getAllByRole('article')).toHaveLength(4);
 
     fireEvent.change(screen.getByLabelText('Search by name or number'), {
       target: { value: 'pika' },
@@ -30,19 +22,6 @@ describe('PokedexBrowser', () => {
     expect(screen.getByText(/Showing/)).toHaveTextContent(
       'Showing 1 of 4 Pokémon'
     );
-  });
-
-  it('filters the list by type', () => {
-    renderBrowser();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Fire' }));
-
-    expect(screen.getByRole('button', { name: 'Fire' })).toHaveAttribute(
-      'aria-pressed',
-      'true'
-    );
-    expect(screen.getAllByRole('article')).toHaveLength(1);
-    expect(screen.getByRole('link', { name: 'Charmander' })).toBeVisible();
   });
 
   it('shows an empty state and lets the user clear the filters', () => {

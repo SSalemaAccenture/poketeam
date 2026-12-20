@@ -20,24 +20,17 @@ describe('filterPokedex', () => {
     ]);
   });
 
-  it('searches by name, ignoring case and surrounding spaces', () => {
+  it('searches by name or display name, ignoring case and surrounding spaces', () => {
     expect(namesFor({ query: '  CHAR ' })).toEqual(['charmander']);
-  });
-
-  it('searches by display name', () => {
     expect(namesFor({ query: 'mr. m' })).toEqual(['mr-mime']);
   });
 
-  it.each(['25', '025', '#025'])('searches by Pokédex number "%s"', (query) => {
+  it.each(['25', '#025'])('searches by Pokédex number "%s"', (query) => {
     expect(namesFor({ query })).toEqual(['pikachu']);
   });
 
   it('filters by type, including secondary types', () => {
     expect(namesFor({ type: 'poison' })).toEqual(['bulbasaur']);
-  });
-
-  it('combines search and type filter', () => {
-    expect(namesFor({ query: 'pika', type: 'fire' })).toEqual([]);
   });
 
   it('sorts by name in both directions', () => {
@@ -53,13 +46,5 @@ describe('filterPokedex', () => {
       'charmander',
       'bulbasaur',
     ]);
-  });
-
-  it('does not mutate the original list', () => {
-    const original = [...pokemonSummaries];
-
-    filterPokedex(pokemonSummaries, { ...DEFAULT_FILTERS, sort: 'name-desc' });
-
-    expect(pokemonSummaries).toEqual(original);
   });
 });

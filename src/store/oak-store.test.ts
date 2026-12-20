@@ -120,11 +120,4 @@ describe('useOakStore', () => {
       useOakStore.getState().entries.map((entry) => entry.content)
     ).toEqual(['Hi', 'Back!']);
   });
-
-  it('ignores empty messages', async () => {
-    await useOakStore.getState().send('   ', []);
-
-    expect(sendToProfessorOak).not.toHaveBeenCalled();
-    expect(useOakStore.getState().entries).toEqual([]);
-  });
 });

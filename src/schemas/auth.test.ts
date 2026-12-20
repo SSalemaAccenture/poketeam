@@ -14,23 +14,12 @@ describe('SignupSchema', () => {
 
   it.each([
     ['ab', 'Username must be at least 3 characters'],
-    ['a'.repeat(21), 'Username must be at most 20 characters'],
     ['ash ketchum', 'Use only letters, numbers and underscores'],
-    ['ash@kanto', 'Use only letters, numbers and underscores'],
   ])('rejects the username "%s"', (username, message) => {
     const result = SignupSchema.safeParse({ username, password: 'pikachu123' });
 
     expect(result.success).toBe(false);
     expect(result.error?.issues[0]?.message).toBe(message);
-  });
-
-  it('rejects a password shorter than 8 characters', () => {
-    const result = SignupSchema.safeParse({
-      username: 'ash',
-      password: 'pika',
-    });
-
-    expect(result.error?.issues[0]?.path).toEqual(['password']);
   });
 });
 

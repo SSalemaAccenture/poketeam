@@ -1,8 +1,5 @@
 import type { Pokemon, PokemonSummary } from '@/schemas/pokemon';
 
-const ARTWORK_URL =
-  'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork';
-
 // PokéAPI uses URL-friendly slugs; a few names need their real spelling.
 const SPECIAL_NAMES: Record<string, string> = {
   'nidoran-f': 'Nidoran ♀',
@@ -34,8 +31,4 @@ export function formatPokemonName(name: string): string {
 /** Formats a Pokédex number the way the games do: `25` → `#025`. */
 export function formatPokedexNumber(id: number): string {
   return `#${String(id).padStart(3, '0')}`;
-}
-
-export function getOfficialArtworkUrl(id: number): string {
-  return `${ARTWORK_URL}/${id}.png`;
 }

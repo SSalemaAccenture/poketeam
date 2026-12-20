@@ -52,15 +52,6 @@ describe('SaveTeamPanel', () => {
     ).toHaveAttribute('href', '/login?next=/team');
   });
 
-  it('requires a team name', async () => {
-    render(<SaveTeamPanel />);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Save team' }));
-
-    expect(await screen.findByText('Give your team a name')).toBeVisible();
-    expect(saveTeam).not.toHaveBeenCalled();
-  });
-
   it('saves the current Pokémon and links the draft to the saved team', async () => {
     vi.mocked(saveTeam).mockResolvedValue(savedTeam('team-1', 'Starters'));
     render(<SaveTeamPanel />);

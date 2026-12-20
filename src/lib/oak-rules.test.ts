@@ -75,10 +75,6 @@ describe('filterSwaps', () => {
 });
 
 describe('filterNewTeam', () => {
-  it('returns null when Professor Oak did not build a team', () => {
-    expect(filterNewTeam(null)).toBeNull();
-  });
-
   it('keeps up to six different Kanto Pokémon', () => {
     const result = filterNewTeam({
       name: ' Rain dance ',

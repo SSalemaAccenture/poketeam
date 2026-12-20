@@ -8,24 +8,19 @@ const [bulbasaur] = pokemonSummaries;
 const mrMime = pokemonSummaries[3];
 
 describe('PokemonCard', () => {
-  it('shows the number, name, artwork and types of a Pokémon', () => {
+  it('shows the number, name, artwork and types of a Pokémon, linking to its page', () => {
     render(<PokemonCard pokemon={bulbasaur} />);
 
     expect(screen.getByText('#001')).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Bulbasaur' })).toHaveAttribute(
+      'href',
+      '/pokemon/1'
+    );
     expect(
       screen.getByRole('img', { name: 'Official artwork of Bulbasaur' })
     ).toHaveAttribute('src', bulbasaur.image);
     expect(screen.getByText('grass')).toBeVisible();
     expect(screen.getByText('poison')).toBeVisible();
-  });
-
-  it('links to the details page', () => {
-    render(<PokemonCard pokemon={bulbasaur} />);
-
-    expect(screen.getByRole('link', { name: 'Bulbasaur' })).toHaveAttribute(
-      'href',
-      '/pokemon/1'
-    );
   });
 
   it('renders a placeholder when the artwork is missing', () => {
