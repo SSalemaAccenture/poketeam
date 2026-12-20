@@ -92,6 +92,8 @@ Validate every external source: PokéAPI responses, request bodies, API response
 - Server-only code (database, sessions, passwords, AI) lives in `src/lib/server` and imports `server-only`.
 - Route Handlers live in `app/api` and return errors as `{ error, fieldErrors? }` using the helpers in `lib/server/http.ts`.
 - Check the session with `getSession()` in every protected route, and scope every database query by the user id.
+- Read request bodies with `readJsonBody()` (JSON only). `proxy.ts` rejects cross-site `POST`/`PATCH`/`DELETE` calls to `/api`.
+- Rate-limit sensitive or costly routes (login, signup, AI) with `hitRateLimit()` from `lib/server/rate-limit.ts`.
 - Browser code calls the API through `lib/api/client.ts` (`apiRequest`), which validates responses with Zod.
 - Never expose secrets to the browser: no `NEXT_PUBLIC_` secrets, read environment variables through `lib/server/env.ts`.
 - Treat AI output as untrusted input: validate it with Zod and apply business rules before using it.
