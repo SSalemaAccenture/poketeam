@@ -1,14 +1,11 @@
 import { ChevronDown, Search } from 'lucide-react';
 
-import { TypeIcon } from '@/components/pokemon/TypeIcon';
+import { TypeFilter } from '@/components/pokemon/TypeFilter';
 import {
   type PokedexFilters,
   SORT_OPTIONS,
   type PokedexSort,
 } from '@/lib/pokedex-filters';
-import { TYPE_STYLES } from '@/lib/type-styles';
-import { cn } from '@/lib/utils';
-import { POKEMON_TYPES, type PokemonType } from '@/schemas/pokemon';
 
 interface PokedexToolbarProps {
   filters: PokedexFilters;
@@ -18,18 +15,7 @@ interface PokedexToolbarProps {
 const FIELD_CLASSES =
   'h-11 w-full rounded-full border border-input bg-card px-4 text-sm shadow-xs outline-none transition focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30';
 
-const CHIP_CLASSES =
-  'inline-flex shrink-0 items-center gap-1.5 rounded-full py-1 text-xs font-semibold ring-1 ring-inset transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
-
-function capitalize(text: string): string {
-  return text.charAt(0).toUpperCase() + text.slice(1);
-}
-
 export function PokedexToolbar({ filters, onChange }: PokedexToolbarProps) {
-  function selectType(type: PokemonType | 'all') {
-    onChange({ ...filters, type });
-  }
-
   return (
     <div className="space-y-3">
       <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
@@ -79,52 +65,10 @@ export function PokedexToolbar({ filters, onChange }: PokedexToolbarProps) {
         </div>
       </div>
 
-      <div
-        role="group"
-        aria-label="Filter by type"
-        className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
-      >
-        <button
-          type="button"
-          aria-pressed={filters.type === 'all'}
-          onClick={() => selectType('all')}
-          className={cn(
-            CHIP_CLASSES,
-            'px-3',
-            filters.type === 'all'
-              ? 'bg-foreground text-background ring-foreground'
-              : 'bg-card text-foreground ring-border hover:ring-foreground/40'
-          )}
-        >
-          All types
-        </button>
-        {POKEMON_TYPES.map((type) => {
-          const isSelected = filters.type === type;
-
-          return (
-            <button
-              key={type}
-              type="button"
-              aria-pressed={isSelected}
-              // Clicking the selected type again shows every type.
-              onClick={() => selectType(isSelected ? 'all' : type)}
-              className={cn(
-                CHIP_CLASSES,
-                'pr-3 pl-1',
-                isSelected
-                  ? cn(
-                      TYPE_STYLES[type].soft,
-                      'text-foreground ring-foreground/70 ring-2'
-                    )
-                  : 'bg-card text-foreground ring-border hover:ring-foreground/40'
-              )}
-            >
-              <TypeIcon type={type} className="size-5" />
-              {capitalize(type)}
-            </button>
-          );
-        })}
-      </div>
+      <TypeFilter
+        value={filters.type}
+        onChange={(type) => onChange({ ...filters, type })}
+      />
     </div>
   );
 }
