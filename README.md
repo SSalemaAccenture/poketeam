@@ -1,6 +1,6 @@
 # PokéTeam — Pokédex & team builder
 
-PokéTeam helps new Pokémon trainers and Kanto veterans build a balanced team. Browse the 151 original Pokémon, pick up to six, see at a glance which types threaten your team, save your teams to your account and chat with **Professor Oak** (an AI coach powered by Claude) to review your team or build a new one.
+PokéTeam helps new Pokémon trainers and Kanto veterans build a balanced team. Browse the 151 original Pokémon, pick up to six, see at a glance which types threaten your team, save your teams to your account and chat with **Professor Oak** (an AI coach powered by Claude) to review your team or build a new one. The app is available in **English and French**.
 
 Built for the Accenture React Academy, starting from the course's Next.js template.
 
@@ -14,33 +14,36 @@ Built for the Accenture React Academy, starting from the course's Next.js templa
 - **Accounts** — sign up, log in and log out with a username and password. Logging out revokes the session on every device.
 - **Saved teams** — save, update, rename, load and delete teams stored in MongoDB ("My teams"), each with its rating.
 - **Professor Oak (AI)** — a floating Poké Ball button opens a chat with Professor Oak on every page. Ask him to review your team (one-click swaps) or to build a team from an idea ("a water team to beat Brock") and load it into the builder, with undo.
+- **English and French** — every page, Pokémon name, ability, Pokédex description, error message and Professor Oak's answers, with a language switcher in the top bar. See [Internationalization](#internationalization).
 - Loading, empty and error states on every data screen, toasts after each action, responsive layout and accessible components.
 
 ## Pages
 
-| Route           | Description                                          | Access    |
-| --------------- | ---------------------------------------------------- | --------- |
-| `/`             | Home: what the app does and how it works             | Public    |
-| `/pokemon`      | Pokédex with search, type filter and sorting         | Logged in |
-| `/pokemon/[id]` | Pokémon details (pre-rendered for #1 to #151)        | Logged in |
-| `/team`         | Team builder, type analysis, rating and save form    | Logged in |
-| `/teams`        | Saved teams with their rating (load, rename, delete) | Logged in |
-| `/login`        | Log in                                               | Visitors  |
-| `/signup`       | Create an account                                    | Visitors  |
+Every page lives under a language: `/en/pokemon`, `/fr/pokemon`… A URL without one (`/pokemon`) is redirected to the user's language.
 
-`src/proxy.ts` sends visitors from a "Logged in" page to `/login?next=<page>`, and brings them back to that page after logging in. Chatting with Professor Oak also requires an account.
+| Route                  | Description                                          | Access    |
+| ---------------------- | ---------------------------------------------------- | --------- |
+| `/[lang]`              | Home: what the app does and how it works             | Public    |
+| `/[lang]/pokemon`      | Pokédex with search, type filter and sorting         | Logged in |
+| `/[lang]/pokemon/[id]` | Pokémon details (pre-rendered for #1 to #151)        | Logged in |
+| `/[lang]/team`         | Team builder, type analysis, rating and save form    | Logged in |
+| `/[lang]/teams`        | Saved teams with their rating (load, rename, delete) | Logged in |
+| `/[lang]/login`        | Log in                                               | Visitors  |
+| `/[lang]/signup`       | Create an account                                    | Visitors  |
+
+`src/proxy.ts` sends visitors from a "Logged in" page to `/[lang]/login?next=<page>`, and brings them back to that page after logging in. Chatting with Professor Oak also requires an account.
 
 ## Data sources
 
-| Source                                              | Used for                                  |
-| --------------------------------------------------- | ----------------------------------------- |
-| [PokéAPI](https://pokeapi.co) (public API)          | Pokémon, species descriptions and artwork |
-| MongoDB Atlas (own backend, REST API)               | Users, saved teams, rate-limit counters   |
-| [Claude](https://www.anthropic.com) (Anthropic API) | Professor Oak's advice (optional)         |
+| Source                                              | Used for                                                                  |
+| --------------------------------------------------- | ------------------------------------------------------------------------- |
+| [PokéAPI](https://pokeapi.co) (public API)          | Pokémon, names and descriptions in English and French, abilities, artwork |
+| MongoDB Atlas (own backend, REST API)               | Users, saved teams, rate-limit counters                                   |
+| [Claude](https://www.anthropic.com) (Anthropic API) | Professor Oak's advice (optional)                                         |
 
 ## Tech stack
 
-Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Zustand · Zod · MongoDB Node.js driver · jose (JWT) · bcryptjs · Anthropic TypeScript SDK · sonner (toasts) · lucide-react (icons) · Vitest · React Testing Library · ESLint · Prettier
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Zustand · Zod · MongoDB Node.js driver · jose (JWT) · bcryptjs · Anthropic TypeScript SDK · negotiator and @formatjs/intl-localematcher (language detection) · sonner (toasts) · lucide-react (icons) · Vitest · React Testing Library · ESLint · Prettier
 
 ## Getting started
 
@@ -97,13 +100,16 @@ MongoDB Atlas notes: the database user needs read and write access (for example 
 ```text
 src/
 ├── app/                  Routes (App Router)
-│   ├── api/              REST API: auth, teams, professor-oak
-│   ├── pokemon/          Pokédex and details pages (+ loading / error)
-│   ├── team/ teams/      Team builder and saved teams
-│   └── login/ signup/    Authentication pages
+│   ├── api/              REST API: auth, teams, professor-oak (no language in the URL)
+│   └── [lang]/           Root layout and every page, once per language
+│       ├── pokemon/      Pokédex and details pages (+ loading / error)
+│       ├── team/ teams/  Team builder and saved teams
+│       ├── login/ signup/ Authentication pages
+│       └── [...rest]/    Unknown URLs: the 404 page in the right language
 ├── components/
 │   ├── auth/             Login and signup form
-│   ├── layout/           Topbar, user menu, footer, page header
+│   ├── i18n/             I18nProvider and useI18n() for Client Components
+│   ├── layout/           Topbar, language switcher, user menu, footer, page header
 │   ├── oak/              Professor Oak chat widget
 │   ├── pokemon/          Pokédex cards, grid, filters, stats, type icons and badges
 │   ├── team/             Team builder, type analysis, rating, matchup chart, saving
@@ -111,11 +117,12 @@ src/
 ├── hooks/                useSavedTeams
 ├── lib/
 │   ├── api/              Browser-side API clients (PokéAPI, our REST API)
+│   ├── i18n/             Languages, dictionaries (en.json, fr.json), formatting, error translation
 │   ├── server/           Server-only code: database, sessions, passwords, rate limits, AI
 │   └── *.ts              Pure logic: filters, type chart, team score, Oak rules, formatting
 ├── schemas/              Zod schemas (types are inferred from them)
 ├── store/                Zustand stores: team, auth, Professor Oak chat
-├── proxy.ts              Blocks cross-site API calls, redirects visitors away from protected pages
+├── proxy.ts              Picks the language, blocks cross-site API calls, redirects visitors away from protected pages
 └── test/                 Test setup and fixtures
 ```
 
@@ -140,7 +147,7 @@ Browser ─► lib/api/*.ts ─► proxy.ts (same-origin check) ─► /api/* Ro
 
 - **Server Components for PokéAPI data.** The Pokédex and the 151 details pages are rendered on the server and pre-rendered at build time. Responses are cached (`force-cache`) because Pokémon data never changes, so pages load instantly and PokéAPI is called only once.
 - **Zod everywhere data comes from outside.** PokéAPI responses, our API's requests and responses, data restored from `localStorage` and Claude's answers are all validated. Zod also reshapes PokéAPI data (snake_case, units) into a small app model, and TypeScript types are inferred from the schemas.
-- **A REST API instead of Server Actions.** Route Handlers in `app/api` follow the familiar Express-style model (`GET`, `POST`, `PATCH`, `DELETE`) and share one error format: `{ error, fieldErrors? }`.
+- **A REST API instead of Server Actions.** Route Handlers in `app/api` follow the familiar Express-style model (`GET`, `POST`, `PATCH`, `DELETE`) and share one error format: `{ code, error, fieldErrors? }`. `code` is translated by the browser, `error` is an English message for developers.
 - **Draft team vs saved teams.** The team being built lives in Zustand (and `localStorage`) until it is saved, and is emptied on log out. Saved teams live in MongoDB. Loading a saved team copies it into the builder, which then offers "Update team" or "Save as new".
 - **Only Pokédex numbers are stored.** The database keeps `pokemonIds`. The API resolves names, types and artwork from PokéAPI, so the browser can never inject fake Pokémon data.
 - **JWT sessions that can be revoked.** After login, the server signs a JWT (HS256, 7 days) and stores it in an `httpOnly`, `SameSite=lax` cookie that browser JavaScript cannot read. The token also carries the user's session version: logging out increments it in the database, so every token issued before (even a copied one) stops working.
@@ -195,37 +202,59 @@ A floating button (bottom right, on every page) opens a chat with Professor Oak.
 
 Facts about the team (names, types, analysis) come from our own data and go in the system prompt. What the trainer types stays in the conversation (see [Security](#security)). Extended thinking is turned off: for a few sentences it took about 1,000 extra tokens and 6 seconds, without a visible gain in quality.
 
+## Internationalization
+
+The app follows the [Next.js internationalization guide](https://nextjs.org/docs/app/guides/internationalization), with no i18n library.
+
+**Routing.** Every page lives under `app/[lang]`, whose layout is the root layout: it sets `<html lang>` and pre-renders each page in every language (`generateStaticParams`, `dynamicParams = false`). `proxy.ts` redirects URLs without a language to the one in the `NEXT_LOCALE` cookie (the last language browsed), or else to the best match for the browser's `Accept-Language` header (`negotiator` + `@formatjs/intl-localematcher`), with English as the default. Every internal link and `?next=` redirect keeps the current language, and the switcher in the top bar opens the same page in the other language.
+
+**Translations.** Texts live in `lib/i18n/dictionaries/en.json` and `fr.json`. English is the reference type (`Dictionary`), and a test checks that French has exactly the same keys and placeholders.
+
+- Server Components call `getDictionary()`, which reads the language with `next/root-params` (no prop drilling).
+- Client Components call `useI18n()`, fed by an `I18nProvider` that the `[lang]` layout fills on the server.
+- Helpers built on `Intl` (`lib/i18n/format.tsx`) handle `{placeholders}`, plurals (in French, 0 is singular), lists (`Feu et Eau`), units (`6,9 kg`) and dates.
+- Logic modules such as `lib/team-score.ts` return facts, not sentences: components turn them into text.
+
+**Pokémon data.** PokéAPI translates its data. `/pokemon-species` gives the official names (Bulbizarre, M. Mime…), genus and Pokédex texts, and `/ability` gives the ability names. Zod keeps English and French, falling back to English. `PokemonSummary` stores the names in both languages, so a team saved in `localStorage` or in the database shows the right name after switching language. Search matches every language, and sorting follows the current one. Type and stat names are fixed lists and come from the dictionaries.
+
+**Errors.** API errors carry a `code` and Zod messages are keys (`'usernameTooShort' satisfies ValidationMessage`), so the browser translates errors from its own validation and from the API in the same way (`lib/i18n/errors.ts`).
+
+**Professor Oak.** The chat sends the page's language. The system prompt asks Claude to answer in it and, in French, to be "le Professeur Chen" and use the official French names.
+
+Adding a language means adding it to `LOCALES` in `lib/i18n/config.ts`, writing its dictionary and picking its PokéAPI language code.
+
 ## Testing
 
-151 tests in 30 files (`npm test`), focused on what matters:
+181 tests in 38 files (`npm test`), focused on what matters:
 
 - **Zod schemas** — PokéAPI responses, auth, teams.
 - **Pure logic** — Pokédex filters, type chart and verdict, team rating, Oak rules, safe redirects.
 - **Zustand stores** — team rules (max 6, no duplicates, swaps, persistence validation), auth status and the Oak conversation.
 - **API clients** — PokéAPI client and our REST client, with a mocked `fetch`.
 - **Route Handlers** — status codes, validation, ownership, rate limits, quota, AI failures. The database and Claude are mocked.
+- **Internationalization** — both dictionaries have the same keys and placeholders, plurals and lists per language, language negotiation and redirects in `proxy.ts`, translated errors, French rendering of components.
 - **Security** — session tokens (tampered, expired, wrong secret), session revocation after logout, CSRF blocking in `proxy.ts`, open-redirect attempts.
 - **Components** — Pokédex browser, cards, team builder, save panel, saved teams list, Professor Oak widget, auth form.
 
 ## Assignment checklist
 
-| Requirement         | Where                                                                                                       |
-| ------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Clear purpose       | Home page                                                                                                   |
-| Multiple pages      | 7 pages, see [Pages](#pages)                                                                                |
-| Navigation          | Topbar with active link, team counter and user menu                                                         |
-| External data       | PokéAPI and our own MongoDB REST API                                                                        |
-| Collections         | Pokédex grid, saved teams                                                                                   |
-| Details experience  | `/pokemon/[id]`                                                                                             |
-| State management    | Zustand for shared state, local state for local concerns                                                    |
-| User interaction    | Search, filter, sort, add, remove, save, rename, delete, apply AI suggestions                               |
-| Loading states      | `loading.tsx` skeletons, team, saved teams, Oak chat                                                        |
-| Empty states        | No search results, empty team, no saved teams                                                               |
-| Error states        | `error.tsx` with retry, 404 page, form and API errors                                                       |
-| Reusable components | `components/ui`, cards, badges, empty and error states, form field                                          |
-| Data validation     | Zod schemas in `src/schemas`                                                                                |
-| Quality checks      | `npm run lint`, `npm test`, `npm run build`                                                                 |
-| Extras              | Responsive design, authentication, database persistence, security hardening, team rating, tests, AI feature |
+| Requirement         | Where                                                                                                                           |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Clear purpose       | Home page                                                                                                                       |
+| Multiple pages      | 7 pages, see [Pages](#pages)                                                                                                    |
+| Navigation          | Topbar with active link, team counter and user menu                                                                             |
+| External data       | PokéAPI and our own MongoDB REST API                                                                                            |
+| Collections         | Pokédex grid, saved teams                                                                                                       |
+| Details experience  | `/pokemon/[id]`                                                                                                                 |
+| State management    | Zustand for shared state, local state for local concerns                                                                        |
+| User interaction    | Search, filter, sort, add, remove, save, rename, delete, apply AI suggestions                                                   |
+| Loading states      | `loading.tsx` skeletons, team, saved teams, Oak chat                                                                            |
+| Empty states        | No search results, empty team, no saved teams                                                                                   |
+| Error states        | `error.tsx` with retry, 404 page, form and API errors                                                                           |
+| Reusable components | `components/ui`, cards, badges, empty and error states, form field                                                              |
+| Data validation     | Zod schemas in `src/schemas`                                                                                                    |
+| Quality checks      | `npm run lint`, `npm test`, `npm run build`                                                                                     |
+| Extras              | Responsive design, English and French, authentication, database persistence, security hardening, team rating, tests, AI feature |
 
 ## Limitations and ideas
 

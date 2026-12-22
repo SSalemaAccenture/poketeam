@@ -4,7 +4,7 @@ applyTo: '**'
 
 # Project general coding standards
 
-This repository is PokéTeam, a Frontend Academy project built with Next.js, TypeScript, Tailwind CSS, Zustand and Zod: a Pokédex (PokéAPI) and team builder with accounts and saved teams (MongoDB) and an AI coach (Anthropic Claude). When generating code, always follow these guidelines.
+This repository is PokéTeam, a Frontend Academy project built with Next.js, TypeScript, Tailwind CSS, Zustand and Zod: a Pokédex (PokéAPI) and team builder with accounts and saved teams (MongoDB) and an AI coach (Anthropic Claude), in English and French. When generating code, always follow these guidelines.
 
 ## General Rules
 
@@ -90,7 +90,7 @@ Validate every external source: PokéAPI responses, request bodies, API response
 ## Server code and REST API
 
 - Server-only code (database, sessions, passwords, AI) lives in `src/lib/server` and imports `server-only`.
-- Route Handlers live in `app/api` and return errors as `{ error, fieldErrors? }` using the helpers in `lib/server/http.ts`.
+- Route Handlers live in `app/api` and return errors as `{ code, error, fieldErrors? }` using the helpers in `lib/server/http.ts`. Add new codes to `API_ERROR_CODES` in `schemas/errors.ts`.
 - Check the session with `getSession()` in every protected route, and scope every database query by the user id.
 - Read request bodies with `readJsonBody()` (JSON only). `proxy.ts` rejects cross-site `POST`/`PATCH`/`DELETE` calls to `/api`.
 - Rate-limit sensitive or costly routes (login, signup, AI) with `hitRateLimit()` from `lib/server/rate-limit.ts`.
@@ -104,6 +104,17 @@ Validate every external source: PokéAPI responses, request bodies, API response
 - Prefer Server Components by default.
 - Use `"use client"` only when required.
 - Keep API route handlers inside `app/api`.
+
+## Internationalization
+
+- The app is available in English and French, following the Next.js i18n guide: every page lives under `app/[lang]` and `proxy.ts` picks the language.
+- Never hardcode user-facing text (including `aria-label`, `title`, toasts and metadata): add it to both `lib/i18n/dictionaries/en.json` and `fr.json`.
+- Server Components read texts with `getDictionary()` from `lib/i18n/server.ts`; Client Components use `useI18n()`.
+- Internal links and redirects keep the language: `localePath('/team')` in Client Components, `localizePath(locale, '/team')` on the server.
+- Use the helpers of `lib/i18n/format.tsx` for placeholders, plurals, lists, units and dates instead of building sentences by hand.
+- Logic in `lib` returns data, not sentences. Zod messages are `ValidationMessage` keys, translated with `lib/i18n/errors.ts`.
+- Pokémon names come from `PokemonSummary.names[locale]`; type and stat names from the dictionaries.
+- Tests render components with `render` from `@/test/render` (English by default, `{ locale: 'fr' }` for French).
 
 ## Styling
 
@@ -134,9 +145,10 @@ Follow the existing project structure:
 
 ```text
 src/
-├── app/                # Next.js App Router pages, layouts and API Route Handlers (app/api)
+├── app/                # API Route Handlers (app/api) and every page under app/[lang]
 ├── components/         # Reusable UI components
 │   ├── auth/
+│   ├── i18n/           # I18nProvider and useI18n()
 │   ├── oak/
 │   ├── layout/
 │   ├── pokemon/
@@ -145,6 +157,7 @@ src/
 ├── hooks/
 ├── lib/
 │   ├── api/            # Browser-side API clients
+│   ├── i18n/           # Languages, dictionaries, formatting, error translation
 │   └── server/         # Server-only code
 ├── schemas/
 ├── store/
