@@ -1,3 +1,6 @@
+'use client';
+
+import { useI18n } from '@/components/i18n/I18nProvider';
 import { PokemonAvatar } from '@/components/pokemon/PokemonAvatar';
 import { TypeBadge } from '@/components/pokemon/TypeBadge';
 import { Panel } from '@/components/ui/Panel';
@@ -15,12 +18,12 @@ const CELL_STYLES: Record<number, string> = {
 };
 
 const LEGEND = [
-  { multiplier: 4, label: 'Very weak' },
-  { multiplier: 2, label: 'Weak' },
-  { multiplier: 0.5, label: 'Resists' },
-  { multiplier: 0.25, label: 'Strongly resists' },
-  { multiplier: 0, label: 'Immune' },
-];
+  { multiplier: 4, key: 'veryWeak' },
+  { multiplier: 2, key: 'weak' },
+  { multiplier: 0.5, key: 'resists' },
+  { multiplier: 0.25, key: 'stronglyResists' },
+  { multiplier: 0, key: 'immune' },
+] as const;
 
 function MultiplierCell({ multiplier }: { multiplier: number }) {
   if (multiplier === 1) {
@@ -51,20 +54,23 @@ interface MatchupChartProps {
 
 /** Damage each attack type deals to each team member, like the type charts fans know. */
 export function MatchupChart({ matchups, members }: MatchupChartProps) {
+  const { t } = useI18n();
+  const text = t.analysis.chart;
+
   return (
     <Panel
-      title="Matchup chart"
+      title={text.title}
       titleId="matchup-chart"
-      description="How much damage each attack type deals to each of your Pokémon. Rows in red are attack types several of them are weak to."
+      description={text.description}
     >
       <ul
         className="text-muted-foreground mb-4 flex flex-wrap gap-x-4 gap-y-2 text-xs"
-        aria-label="Legend"
+        aria-label={text.legendLabel}
       >
-        {LEGEND.map(({ multiplier, label }) => (
+        {LEGEND.map(({ multiplier, key }) => (
           <li key={multiplier} className="flex items-center gap-1.5">
             <MultiplierCell multiplier={multiplier} />
-            {label}
+            {text.legend[key]}
           </li>
         ))}
         <li className="flex items-center gap-1.5">
@@ -74,22 +80,20 @@ export function MatchupChart({ matchups, members }: MatchupChartProps) {
           >
             ·
           </span>
-          Normal damage
+          {text.legend.normal}
         </li>
       </ul>
 
       <div className="-mx-5 overflow-x-auto px-5 sm:-mx-6 sm:px-6">
         <table className="w-full min-w-120 border-collapse text-sm">
-          <caption className="sr-only">
-            Damage multiplier of each attack type against each of your Pokémon
-          </caption>
+          <caption className="sr-only">{text.caption}</caption>
           <thead>
             <tr className="border-border border-b">
               <th
                 scope="col"
                 className="text-muted-foreground pb-2 text-left text-xs font-medium"
               >
-                Attack type
+                {text.attackType}
               </th>
               {members.map((member) => (
                 <th key={member.id} scope="col" className="px-1 pb-2">
@@ -109,13 +113,13 @@ export function MatchupChart({ matchups, members }: MatchupChartProps) {
                 scope="col"
                 className="text-muted-foreground px-1 pb-2 text-xs font-medium"
               >
-                Weak
+                {text.weak}
               </th>
               <th
                 scope="col"
                 className="text-muted-foreground px-1 pb-2 text-xs font-medium"
               >
-                Resist
+                {text.resist}
               </th>
             </tr>
           </thead>

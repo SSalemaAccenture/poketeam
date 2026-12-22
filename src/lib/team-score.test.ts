@@ -45,17 +45,17 @@ describe('scoreTeam', () => {
     );
     const [, defense] = scoreTeam(flyingTeam).criteria;
 
-    expect(defense.points).toBe(24);
-    expect(defense.description).toBe(
-      'Resists 11 of 18 attack types, 4 shared weaknesses'
-    );
+    expect(defense).toMatchObject({
+      points: 24,
+      resisted: 11,
+      sharedWeaknesses: 4,
+    });
   });
 
   it('rewards filling every slot', () => {
     const [, , variety] = scoreTeam(team(['electric'])).criteria;
 
-    expect(variety.points).toBe(3);
-    expect(variety.description).toBe('1 type, 1 of 6 slots filled');
+    expect(variety).toMatchObject({ points: 3, distinctTypes: 1, filled: 1 });
   });
 });
 

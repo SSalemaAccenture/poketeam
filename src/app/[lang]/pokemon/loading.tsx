@@ -1,15 +1,18 @@
 import { PageHeader } from '@/components/layout/PageHeader';
 import { PokemonGridSkeleton } from '@/components/pokemon/PokemonGridSkeleton';
+import { getDictionary } from '@/lib/i18n/server';
 
-export default function PokedexLoading() {
+export default async function PokedexLoading() {
+  const t = await getDictionary();
+
   return (
     <>
       <PageHeader
-        title="Pokédex"
-        description="Catching every Pokémon from the Kanto region…"
+        title={t.pokedex.title}
+        description={t.pokedex.loadingDescription}
       />
       <div className="bg-muted mb-6 h-11 animate-pulse rounded-full" />
-      <PokemonGridSkeleton count={15} />
+      <PokemonGridSkeleton count={15} label={t.pokemon.loading} />
     </>
   );
 }

@@ -4,50 +4,34 @@ import { HomeCallToAction } from '@/components/auth/HomeCallToAction';
 import { OakAvatar } from '@/components/oak/OakAvatar';
 import { TypeIcon } from '@/components/pokemon/TypeIcon';
 import { getPokemonSummaries } from '@/lib/api/pokemon';
+import { format, formatNodes } from '@/lib/i18n/format';
+import { getDictionary } from '@/lib/i18n/server';
 import { formatPokedexNumber, formatPokemonName } from '@/lib/pokemon';
 import { TYPE_STYLES } from '@/lib/type-styles';
 import { cn } from '@/lib/utils';
 
 const SHOWCASE_TEAM = [25, 6, 9, 3, 143, 131];
 
-const STEPS = [
-  {
-    title: 'Explore the Pokédex',
-    description:
-      'Browse the 151 original Pokémon. Search by name or number and filter by type.',
-  },
-  {
-    title: 'Build your team',
-    description:
-      'Pick up to six favourites. Your team follows you on every page and survives a refresh.',
-  },
-  {
-    title: 'Read the analysis',
-    description:
-      'See at a glance which attack types threaten your team and which ones it hits hard.',
-  },
-  {
-    title: 'Ask Professor Oak',
-    description:
-      'Chat with the professor to review your team or build a new one from a simple idea.',
-  },
-];
-
 export default async function HomePage() {
   // Cached PokéAPI data: the home page is still pre-rendered at build time.
-  const showcase = await getPokemonSummaries(SHOWCASE_TEAM);
+  const [showcase, t] = await Promise.all([
+    getPokemonSummaries(SHOWCASE_TEAM),
+    getDictionary(),
+  ]);
 
   return (
     <div className="space-y-20">
       <section className="grid items-center gap-12 lg:grid-cols-[1fr_minmax(0,30rem)]">
         <div className="space-y-6">
           <h1 className="text-4xl leading-[1.05] font-semibold tracking-tight sm:text-6xl">
-            Build your dream <span className="text-primary">Pokémon team</span>
+            {formatNodes(t.home.title, {
+              highlight: (
+                <span className="text-primary">{t.home.titleHighlight}</span>
+              ),
+            })}
           </h1>
           <p className="text-muted-foreground max-w-xl text-lg">
-            PokéTeam is a Pokédex and team builder for new trainers and Kanto
-            veterans. Pick six of the original 151 Pokémon, see how your team
-            holds up against every type, and get advice from Professor Oak.
+            {t.home.intro}
           </p>
           <HomeCallToAction />
         </div>
@@ -55,9 +39,14 @@ export default async function HomePage() {
         <figure className="border-border bg-card rounded-2xl border p-4 shadow-sm sm:p-5">
           <figcaption className="mb-4 flex items-baseline justify-between">
             <span className="font-heading text-lg font-semibold">
-              Kanto classics
+              {t.home.showcaseTitle}
             </span>
-            <span className="text-muted-foreground text-sm">6 / 6 Pokémon</span>
+            <span className="text-muted-foreground text-sm">
+              {format(t.home.showcaseCount, {
+                count: showcase.length,
+                max: SHOWCASE_TEAM.length,
+              })}
+            </span>
           </figcaption>
           <ul className="grid grid-cols-3 gap-3">
             {showcase.map((pokemon, index) => (
@@ -79,7 +68,9 @@ export default async function HomePage() {
                 {pokemon.image ? (
                   <Image
                     src={pokemon.image}
-                    alt={`Official artwork of ${formatPokemonName(pokemon.name)}`}
+                    alt={format(t.pokemon.artworkAlt, {
+                      name: formatPokemonName(pokemon.name),
+                    })}
                     width={120}
                     height={120}
                     sizes="120px"
@@ -95,17 +86,17 @@ export default async function HomePage() {
 
       <section aria-labelledby="how-it-works" className="space-y-8">
         <h2 id="how-it-works" className="text-2xl font-semibold">
-          How it works
+          {t.home.howItWorks}
         </h2>
         <ol className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-          {STEPS.map((step, index) => (
+          {t.home.steps.map((step, index) => (
             <li
               key={step.title}
               className="border-border space-y-2 border-t pt-5"
             >
               <p className="font-heading text-primary flex h-6 items-center gap-2 text-sm font-semibold tabular-nums">
                 {String(index + 1).padStart(2, '0')}
-                {index === STEPS.length - 1 ? (
+                {index === t.home.steps.length - 1 ? (
                   <OakAvatar className="size-6" />
                 ) : null}
               </p>

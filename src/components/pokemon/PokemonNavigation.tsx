@@ -2,7 +2,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 
 import { localizePath } from '@/lib/i18n/paths';
-import { getLocale } from '@/lib/i18n/server';
+import { getDictionary, getLocale } from '@/lib/i18n/server';
 import { formatPokedexNumber, formatPokemonName } from '@/lib/pokemon';
 import type { PokemonSummary } from '@/schemas/pokemon';
 
@@ -19,10 +19,13 @@ export async function PokemonNavigation({
   previous,
   next,
 }: PokemonNavigationProps) {
-  const locale = await getLocale();
+  const [locale, t] = await Promise.all([getLocale(), getDictionary()]);
 
   return (
-    <nav aria-label="Pokédex navigation" className="flex justify-between gap-4">
+    <nav
+      aria-label={t.pokemon.navigationLabel}
+      className="flex justify-between gap-4"
+    >
       {previous ? (
         <Link
           href={localizePath(locale, `/pokemon/${previous.id}`)}
@@ -34,7 +37,7 @@ export async function PokemonNavigation({
           />
           <span>
             <span className="text-muted-foreground block text-xs">
-              Previous · {formatPokedexNumber(previous.id)}
+              {t.pokemon.previous} · {formatPokedexNumber(previous.id)}
             </span>
             <span className="font-heading font-semibold">
               {formatPokemonName(previous.name)}
@@ -51,7 +54,7 @@ export async function PokemonNavigation({
         >
           <span>
             <span className="text-muted-foreground block text-xs">
-              Next · {formatPokedexNumber(next.id)}
+              {t.pokemon.next} · {formatPokedexNumber(next.id)}
             </span>
             <span className="font-heading font-semibold">
               {formatPokemonName(next.name)}

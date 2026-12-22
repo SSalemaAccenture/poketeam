@@ -14,7 +14,7 @@ const PRIMARY_CLASSES = 'h-12 px-6 text-base';
  * visitors get a single sign-up button instead.
  */
 export function HomeCallToAction() {
-  const { localePath } = useI18n();
+  const { t, localePath } = useI18n();
   const status = useAuthStore((state) => state.status);
 
   if (status === 'loading') {
@@ -32,7 +32,7 @@ export function HomeCallToAction() {
         href={localePath('/signup')}
         className={buttonVariants({ size: 'lg', className: PRIMARY_CLASSES })}
       >
-        Create an account and build your team
+        {t.home.signUp}
         <ArrowRight data-icon="inline-end" />
       </Link>
     );
@@ -44,7 +44,7 @@ export function HomeCallToAction() {
         href={localePath('/pokemon')}
         className={buttonVariants({ size: 'lg', className: PRIMARY_CLASSES })}
       >
-        Explore the Pokédex
+        {t.home.explore}
         <ArrowRight data-icon="inline-end" />
       </Link>
       <Link
@@ -55,7 +55,7 @@ export function HomeCallToAction() {
           className: `border-foreground/15 bg-card ${PRIMARY_CLASSES}`,
         })}
       >
-        Build a team
+        {t.home.buildTeam}
       </Link>
     </div>
   );

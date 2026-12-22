@@ -3,15 +3,13 @@
 import { RotateCcw } from 'lucide-react';
 import { type ReactNode, useEffect, useRef } from 'react';
 
+import { useI18n } from '@/components/i18n/I18nProvider';
 import { OakAvatar } from '@/components/oak/OakAvatar';
 import { OakSwapCard } from '@/components/oak/OakSwapCard';
 import { OakTeamProposal } from '@/components/oak/OakTeamProposal';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { type ChatEntry, useOakStore } from '@/store/oak-store';
-
-const GREETING =
-  "Hello there! I'm Professor Oak. Tell me what kind of team you dream of, or ask me to look at yours.";
 
 function OakBubble({
   children,
@@ -53,6 +51,7 @@ export function OakConversation({
   quickPrompts,
   onQuickPrompt,
 }: OakConversationProps) {
+  const { t } = useI18n();
   const endRef = useRef<HTMLDivElement>(null);
   const markSwapApplied = useOakStore((state) => state.markSwapApplied);
   const markTeamLoaded = useOakStore((state) => state.markTeamLoaded);
@@ -65,15 +64,18 @@ export function OakConversation({
     <div
       role="log"
       aria-live="polite"
-      aria-label="Conversation with Professor Oak"
+      aria-label={t.oak.conversationLabel}
       className="space-y-4"
     >
       <OakBubble>
-        <p>{GREETING}</p>
+        <p>{t.oak.greeting}</p>
       </OakBubble>
 
       {entries.length === 0 && quickPrompts.length > 0 ? (
-        <ul className="flex flex-wrap gap-2 pl-10.5" aria-label="Suggestions">
+        <ul
+          className="flex flex-wrap gap-2 pl-10.5"
+          aria-label={t.oak.suggestionsLabel}
+        >
           {quickPrompts.map((prompt) => (
             <li key={prompt}>
               <button
@@ -99,7 +101,10 @@ export function OakConversation({
           <OakBubble key={entry.id}>
             <p className="whitespace-pre-wrap">{entry.content}</p>
             {entry.swaps.length > 0 ? (
-              <ul className="space-y-2" aria-label="Suggested changes">
+              <ul
+                className="space-y-2"
+                aria-label={t.oak.suggestedChangesLabel}
+              >
                 {entry.swaps.map((swap) => (
                   <OakSwapCard
                     key={swap.with.id}
@@ -127,7 +132,7 @@ export function OakConversation({
             role="status"
             className="text-muted-foreground flex items-center gap-1.5"
           >
-            <span className="sr-only">Professor Oak is thinking…</span>
+            <span className="sr-only">{t.oak.thinking}</span>
             {[0, 150, 300].map((delay) => (
               <span
                 key={delay}
@@ -148,7 +153,7 @@ export function OakConversation({
           <p>{error}</p>
           <Button type="button" size="sm" variant="outline" onClick={onRetry}>
             <RotateCcw data-icon="inline-start" />
-            Try again
+            {t.common.tryAgain}
           </Button>
         </div>
       ) : null}

@@ -1,13 +1,15 @@
 'use client';
 
+import { useI18n } from '@/components/i18n/I18nProvider';
 import { OakAvatar } from '@/components/oak/OakAvatar';
 import { Button } from '@/components/ui/button';
 import { useAuthStore } from '@/store/auth-store';
-import { REVIEW_PROMPT, useOakStore } from '@/store/oak-store';
+import { useOakStore } from '@/store/oak-store';
 import { useTeamStore } from '@/store/team-store';
 
 /** Opens the Professor Oak chat and asks him to review the current team. */
 export function AskOakButton() {
+  const { t } = useI18n();
   const user = useAuthStore((state) => state.user);
   const members = useTeamStore((state) => state.members);
   const status = useOakStore((state) => state.status);
@@ -17,7 +19,7 @@ export function AskOakButton() {
     open();
     if (user && members.length > 0) {
       void send(
-        REVIEW_PROMPT,
+        t.oak.prompts.review,
         members.map((member) => member.id)
       );
     }
@@ -31,7 +33,7 @@ export function AskOakButton() {
       disabled={status === 'loading'}
     >
       <OakAvatar className="-ml-1 size-6" />
-      Ask Professor Oak
+      {t.oak.ask}
     </Button>
   );
 }

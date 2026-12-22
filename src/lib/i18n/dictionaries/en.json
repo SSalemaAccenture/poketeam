@@ -1,5 +1,363 @@
 {
   "language": {
     "label": "Language"
+  },
+  "metadata": {
+    "title": "PokéTeam — Pokédex & team builder",
+    "description": "Explore the 151 original Pokémon, build your team of six and check its type weaknesses."
+  },
+  "layout": {
+    "skipToContent": "Skip to content",
+    "mainNavigation": "Main navigation",
+    "home": "Home",
+    "pokedex": "Pokédex",
+    "team": "Team",
+    "teamCounterSuffix": "Pokémon",
+    "footer": {
+      "credits": "Data from {pokeapi}. Built for the Accenture React Academy.",
+      "trademark": "Pokémon and Pokémon names are trademarks of Nintendo, Game Freak and The Pokémon Company."
+    }
+  },
+  "userMenu": {
+    "logIn": "Log in",
+    "greeting": "Hi, {username}",
+    "myTeams": "My teams",
+    "logOut": "Log out",
+    "logOutUser": "Log out {username}",
+    "loggedOut": "You are logged out. See you soon!",
+    "logOutFailed": "Logging out failed. Please try again."
+  },
+  "common": {
+    "errorTitle": "Something went wrong",
+    "tryAgain": "Try again",
+    "undo": "Undo",
+    "viewTeam": "View team",
+    "cancel": "Cancel",
+    "unknownError": "Something went wrong. Please try again."
+  },
+  "home": {
+    "title": "Build your dream {highlight}",
+    "titleHighlight": "Pokémon team",
+    "intro": "PokéTeam is a Pokédex and team builder for new trainers and Kanto veterans. Pick six of the original 151 Pokémon, see how your team holds up against every type, and get advice from Professor Oak.",
+    "signUp": "Create an account and build your team",
+    "explore": "Explore the Pokédex",
+    "buildTeam": "Build a team",
+    "showcaseTitle": "Kanto classics",
+    "showcaseCount": "{count} / {max} Pokémon",
+    "howItWorks": "How it works",
+    "steps": [
+      {
+        "title": "Explore the Pokédex",
+        "description": "Browse the 151 original Pokémon. Search by name or number and filter by type."
+      },
+      {
+        "title": "Build your team",
+        "description": "Pick up to six favourites. Your team follows you on every page and survives a refresh."
+      },
+      {
+        "title": "Read the analysis",
+        "description": "See at a glance which attack types threaten your team and which ones it hits hard."
+      },
+      {
+        "title": "Ask Professor Oak",
+        "description": "Chat with the professor to review your team or build a new one from a simple idea."
+      }
+    ]
+  },
+  "notFound": {
+    "title": "This page fled!",
+    "description": "The page you are looking for doesn't exist, or the Pokémon isn't part of the Kanto Pokédex.",
+    "back": "Back to the Pokédex"
+  },
+  "auth": {
+    "login": {
+      "metaTitle": "Log in",
+      "title": "Welcome back, trainer",
+      "description": "Log in to save your teams and find them on any device.",
+      "switchPrompt": "New to PokéTeam?",
+      "switchLink": "Create an account",
+      "submit": "Log in",
+      "pending": "Logging in…",
+      "welcome": "Welcome back, {username}!"
+    },
+    "signup": {
+      "metaTitle": "Create an account",
+      "title": "Become a trainer",
+      "description": "Create a free account to save your teams. No email needed.",
+      "switchPrompt": "Already have an account?",
+      "switchLink": "Log in",
+      "submit": "Create account",
+      "pending": "Creating your account…",
+      "welcome": "Welcome, {username}! Your account is ready."
+    },
+    "username": "Username",
+    "usernameHint": "3 to 20 characters: letters, numbers and underscores.",
+    "password": "Password",
+    "passwordHint": "At least 8 characters.",
+    "confirmPassword": "Confirm password"
+  },
+  "pokedex": {
+    "title": "Pokédex",
+    "description": "All 151 Pokémon from the Kanto region. Search, filter by type and open a card to learn more.",
+    "loadingDescription": "Catching every Pokémon from the Kanto region…",
+    "errorTitle": "The Pokédex is out of reach",
+    "errorDescription": "We couldn't load Pokémon data from PokéAPI. Check your connection and try again.",
+    "searchLabel": "Search by name or number",
+    "searchPlaceholder": "Search by name or number…",
+    "sortLabel": "Sort by",
+    "sort": {
+      "number": "Pokédex number",
+      "name-asc": "Name (A–Z)",
+      "name-desc": "Name (Z–A)"
+    },
+    "typeFilterLabel": "Filter by type",
+    "typeFilterToggle": "Type:",
+    "allTypes": "All types",
+    "results": {
+      "one": "Showing {shown} of {total} Pokémon",
+      "other": "Showing {shown} of {total} Pokémon"
+    },
+    "noResultsTitle": "No Pokémon found",
+    "noResultsDescription": "No Pokémon match your search. Try another name, number or type.",
+    "clearFilters": "Clear filters"
+  },
+  "pokemon": {
+    "loading": "Loading Pokémon",
+    "notFound": "Pokémon not found",
+    "artworkAlt": "Official artwork of {name}",
+    "typesLabel": "Types",
+    "backToPokedex": "Back to the Pokédex",
+    "height": "Height",
+    "weight": "Weight",
+    "abilities": "Abilities",
+    "hiddenAbility": "(hidden)",
+    "baseStats": "Base stats",
+    "total": "Total",
+    "stats": {
+      "hp": "HP",
+      "attack": "Attack",
+      "defense": "Defense",
+      "special-attack": "Sp. Atk",
+      "special-defense": "Sp. Def",
+      "speed": "Speed"
+    },
+    "navigationLabel": "Pokédex navigation",
+    "previous": "Previous",
+    "next": "Next"
+  },
+  "types": {
+    "normal": "Normal",
+    "fire": "Fire",
+    "water": "Water",
+    "electric": "Electric",
+    "grass": "Grass",
+    "ice": "Ice",
+    "fighting": "Fighting",
+    "poison": "Poison",
+    "ground": "Ground",
+    "flying": "Flying",
+    "psychic": "Psychic",
+    "bug": "Bug",
+    "rock": "Rock",
+    "ghost": "Ghost",
+    "dragon": "Dragon",
+    "dark": "Dark",
+    "steel": "Steel",
+    "fairy": "Fairy"
+  },
+  "team": {
+    "metaTitle": "My team",
+    "title": "My team",
+    "description": "Your current team of up to six Pokémon, and how it matches up against every type.",
+    "add": "Add to team",
+    "addNamed": "Add {name} to team",
+    "removeNamed": "Remove {name} from team",
+    "inTeam": "In your team — remove",
+    "joined": "{name} joined your team!",
+    "left": "{name} left your team.",
+    "full": "Your team is full ({max}/{max})",
+    "fullDescription": "Remove a Pokémon before adding {name}.",
+    "loading": "Loading your team",
+    "emptyTitle": "Your team is empty",
+    "emptyDescription": "Browse the Pokédex and add up to six Pokémon to start building your team.",
+    "explore": "Explore the Pokédex",
+    "addPokemon": "Add a Pokémon",
+    "members": "Your Pokémon",
+    "clear": "Clear team",
+    "cleared": "Your team has been cleared."
+  },
+  "saveTeam": {
+    "visitorTitle": "Want to keep this team?",
+    "visitorDescription": "Log in to save it to your account and find it again on any device.",
+    "logIn": "Log in to save",
+    "signUp": "Create an account",
+    "createTitle": "Save this team",
+    "createDescription": "Give it a name to find it later in My teams.",
+    "updateTitle": "Update your saved team",
+    "updateDescription": "Loaded from “{name}”. Update it, or keep both by saving a new team.",
+    "nameLabel": "Team name",
+    "namePlaceholder": "e.g. Kanto champions",
+    "saving": "Saving…",
+    "save": "Save team",
+    "update": "Update team",
+    "saveAsNew": "Save as new",
+    "saved": "“{name}” saved",
+    "updated": "“{name}” updated",
+    "myTeams": "My teams",
+    "sessionExpired": "Your session has expired. Please log in again.",
+    "teamGone": "This team no longer exists. Save it as a new team instead."
+  },
+  "savedTeams": {
+    "metaTitle": "My teams",
+    "title": "My teams",
+    "description": "The teams saved to your account. Load one into the builder to change it.",
+    "loading": "Loading your teams",
+    "errorTitle": "We couldn't load your teams",
+    "errorDescription": "Please try again in a moment.",
+    "emptyTitle": "No saved teams yet",
+    "emptyDescription": "Build a team of up to six Pokémon, give it a name and save it: it will show up here.",
+    "buildTeam": "Build a team",
+    "count": {
+      "one": "{count} of {max} saved teams",
+      "other": "{count} of {max} saved teams"
+    },
+    "loaded": "“{name}” is now in the team builder.",
+    "renamed": "Renamed to “{name}”.",
+    "renameFailed": "Could not rename the team.",
+    "deleted": "“{name}” was deleted.",
+    "deleteFailed": "Could not delete “{name}”. Please try again.",
+    "card": {
+      "nameLabel": "Team name",
+      "saveName": "Save name",
+      "summary": "{count} Pokémon · Updated {date}",
+      "membersLabel": "Pokémon in {name}",
+      "confirmLabel": "Confirm deletion",
+      "confirm": "Delete this team?",
+      "confirmYes": "Yes, delete",
+      "confirmNo": "Keep it",
+      "load": "Load into builder",
+      "rename": "Rename",
+      "renameNamed": "Rename {name}",
+      "delete": "Delete",
+      "deleteNamed": "Delete {name}"
+    }
+  },
+  "analysis": {
+    "title": "Type analysis",
+    "verdictBalanced": "Well balanced: no attack type hits more than one of your Pokémon hard.",
+    "verdictThreats": "Watch out for {types} attacks: they hit several of your Pokémon hard.",
+    "rating": {
+      "title": "Team rating",
+      "description": "How versatile your team is, judged on its types.",
+      "outOf": "/ 100",
+      "gradeLabel": "Grade {grade}, {total} out of 100",
+      "grades": {
+        "S": "Outstanding team",
+        "A": "Strong team",
+        "B": "Solid team",
+        "C": "Uneven team",
+        "D": "Fragile team"
+      },
+      "offense": "Offense",
+      "offenseDetails": "Hits {covered} of {total} types super-effectively",
+      "defense": "Defense",
+      "defenseDetails": "Resists {resisted} of {total} attack types, {weaknesses}",
+      "sharedWeaknesses": {
+        "one": "{count} shared weakness",
+        "other": "{count} shared weaknesses"
+      },
+      "variety": "Variety",
+      "varietyDetails": "{types}, {filled} of {max} slots filled",
+      "distinctTypes": {
+        "one": "{count} type",
+        "other": "{count} types"
+      }
+    },
+    "threats": {
+      "title": "Watch out for",
+      "description": "Attack types that deal double damage (or more) to several of your Pokémon.",
+      "none": "No attack type hits more than one of your Pokémon hard.",
+      "hits": "Hits {weak} of your {total} Pokémon hard",
+      "noResistance": "None of them resists it",
+      "resistance": {
+        "one": "{count} of them can take the hit",
+        "other": "{count} of them can take the hit"
+      },
+      "weakPokemon": "Weak Pokémon"
+    },
+    "coverage": {
+      "title": "Attack coverage",
+      "description": "Types your Pokémon can hit for double damage with moves of their own type.",
+      "outOf": "/ {total} types",
+      "uncovered": "No super-effective attack against",
+      "complete": "Your team can hit every type hard."
+    },
+    "chart": {
+      "title": "Matchup chart",
+      "description": "How much damage each attack type deals to each of your Pokémon. Rows in red are attack types several of them are weak to.",
+      "legendLabel": "Legend",
+      "legend": {
+        "veryWeak": "Very weak",
+        "weak": "Weak",
+        "resists": "Resists",
+        "stronglyResists": "Strongly resists",
+        "immune": "Immune",
+        "normal": "Normal damage"
+      },
+      "caption": "Damage multiplier of each attack type against each of your Pokémon",
+      "attackType": "Attack type",
+      "weak": "Weak",
+      "resist": "Resist"
+    }
+  },
+  "oak": {
+    "name": "Professor Oak",
+    "role": "Pokémon Professor",
+    "open": "Chat with Professor Oak",
+    "close": "Close Professor Oak",
+    "ask": "Ask Professor Oak",
+    "newConversation": "New conversation",
+    "newConversationLabel": "Start a new conversation",
+    "greeting": "Hello there! I'm Professor Oak. Tell me what kind of team you dream of, or ask me to look at yours.",
+    "visitorGreeting": "Hello there! Log in so I can look at your team and help you build a new one.",
+    "logIn": "Log in to chat",
+    "conversationLabel": "Conversation with Professor Oak",
+    "suggestionsLabel": "Suggestions",
+    "suggestedChangesLabel": "Suggested changes",
+    "thinking": "Professor Oak is thinking…",
+    "disclaimer": "AI answers powered by Claude can be wrong.",
+    "remaining": {
+      "one": "{count} message left this hour.",
+      "other": "{count} messages left this hour."
+    },
+    "messageLabel": "Message Professor Oak",
+    "messagePlaceholder": "Ask for a team or some advice…",
+    "send": "Send message",
+    "charactersLeft": {
+      "one": "{count} character left",
+      "other": "{count} characters left"
+    },
+    "prompts": {
+      "review": "Can you review my current team and suggest improvements?",
+      "balanced": "Build me a balanced team",
+      "brock": "I need a team to beat Brock's Rock Pokémon"
+    },
+    "swap": {
+      "swapLabel": "Swap {outgoing} for {incoming}",
+      "addLabel": "Add {incoming} to the team",
+      "doneLabel": "{label} (done)",
+      "swap": "Swap",
+      "add": "Add",
+      "done": "Done",
+      "cannotJoin": "{name} can't join the team as it is now.",
+      "replaced": "{incoming} replaced {outgoing}.",
+      "joined": "{name} joined your team!"
+    },
+    "proposal": {
+      "loadedToast": "“{name}” is now in your team builder.",
+      "load": "Load into team builder",
+      "loaded": "Loaded into your team"
+    },
+    "error": "Professor Oak could not answer."
   }
 }

@@ -12,9 +12,9 @@ import { cn } from '@/lib/utils';
 import { MAX_TEAM_SIZE, useTeamStore } from '@/store/team-store';
 
 const NAVIGATION_LINKS = [
-  { href: '/', label: 'Home' },
-  { href: '/pokemon', label: 'Pokédex' },
-  { href: '/team', label: 'Team' },
+  { href: '/', key: 'home' },
+  { href: '/pokemon', key: 'pokedex' },
+  { href: '/team', key: 'team' },
 ] as const;
 
 function isActiveLink(pathname: string, href: string): boolean {
@@ -22,6 +22,7 @@ function isActiveLink(pathname: string, href: string): boolean {
 }
 
 function TeamCounter() {
+  const { t } = useI18n();
   const hasHydrated = useTeamStore((state) => state.hasHydrated);
   const teamSize = useTeamStore((state) => state.members.length);
 
@@ -32,7 +33,7 @@ function TeamCounter() {
   return (
     <span className="bg-accent text-accent-foreground ml-1.5 rounded-full px-1.5 py-0.5 text-xs font-semibold tabular-nums">
       {teamSize}/{MAX_TEAM_SIZE}
-      <span className="sr-only"> Pokémon</span>
+      <span className="sr-only"> {t.layout.teamCounterSuffix}</span>
     </span>
   );
 }
@@ -40,12 +41,12 @@ function TeamCounter() {
 /** Main navigation bar, highlighting the page currently visited. */
 export function Topbar() {
   const pathname = stripLocale(usePathname());
-  const { localePath } = useI18n();
+  const { t, localePath } = useI18n();
 
   return (
     <header className="bg-primary text-primary-foreground shadow-md">
       <nav
-        aria-label="Main navigation"
+        aria-label={t.layout.mainNavigation}
         className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6"
       >
         <Link
@@ -76,7 +77,7 @@ export function Topbar() {
                         : 'text-white/85 hover:bg-white/15 hover:text-white'
                     )}
                   >
-                    {link.label}
+                    {t.layout[link.key]}
                     {link.href === '/team' ? <TeamCounter /> : null}
                   </Link>
                 </li>

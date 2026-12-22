@@ -3,6 +3,7 @@
 import { SearchX } from 'lucide-react';
 import { useState } from 'react';
 
+import { useI18n } from '@/components/i18n/I18nProvider';
 import { PokedexToolbar } from '@/components/pokemon/PokedexToolbar';
 import { PokemonGrid } from '@/components/pokemon/PokemonGrid';
 import { Button } from '@/components/ui/button';
@@ -12,6 +13,7 @@ import {
   filterPokedex,
   type PokedexFilters,
 } from '@/lib/pokedex-filters';
+import { formatNodes, pluralForm } from '@/lib/i18n/format';
 import type { PokemonSummary } from '@/schemas/pokemon';
 
 /**
@@ -19,6 +21,7 @@ import type { PokemonSummary } from '@/schemas/pokemon';
  * no other component needs them.
  */
 export function PokedexBrowser({ pokedex }: { pokedex: PokemonSummary[] }) {
+  const { t, locale } = useI18n();
   const [filters, setFilters] = useState<PokedexFilters>(DEFAULT_FILTERS);
   const results = filterPokedex(pokedex, filters);
 
@@ -27,8 +30,10 @@ export function PokedexBrowser({ pokedex }: { pokedex: PokemonSummary[] }) {
       <PokedexToolbar filters={filters} onChange={setFilters} />
 
       <p aria-live="polite" className="text-muted-foreground text-sm">
-        Showing <strong className="text-foreground">{results.length}</strong> of{' '}
-        {pokedex.length} Pokémon
+        {formatNodes(pluralForm(locale, results.length, t.pokedex.results), {
+          shown: <strong className="text-foreground">{results.length}</strong>,
+          total: pokedex.length,
+        })}
       </p>
 
       {results.length > 0 ? (
@@ -36,15 +41,15 @@ export function PokedexBrowser({ pokedex }: { pokedex: PokemonSummary[] }) {
       ) : (
         <EmptyState
           icon={<SearchX />}
-          title="No Pokémon found"
-          description="No Pokémon match your search. Try another name, number or type."
+          title={t.pokedex.noResultsTitle}
+          description={t.pokedex.noResultsDescription}
         >
           <Button
             type="button"
             size="lg"
             onClick={() => setFilters(DEFAULT_FILTERS)}
           >
-            Clear filters
+            {t.pokedex.clearFilters}
           </Button>
         </EmptyState>
       )}

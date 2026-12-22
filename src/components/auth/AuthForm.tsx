@@ -5,10 +5,12 @@ import { type FormEvent, useState } from 'react';
 import { toast } from 'sonner';
 import { z } from 'zod';
 
+import { useI18n } from '@/components/i18n/I18nProvider';
 import { Button } from '@/components/ui/button';
 import { FormField } from '@/components/ui/FormField';
 import { login, signup } from '@/lib/api/auth';
 import { ApiError } from '@/lib/api/client';
+import { format } from '@/lib/i18n/format';
 import { LoginSchema, SignupFormSchema } from '@/schemas/auth';
 import { useAuthStore } from '@/store/auth-store';
 
@@ -20,11 +22,6 @@ interface AuthFormProps {
   /** Page to open after a successful login or signup. */
   redirectTo: string;
 }
-
-const SUBMIT_LABELS = {
-  login: { idle: 'Log in', pending: 'Logging in…' },
-  signup: { idle: 'Create account', pending: 'Creating your account…' },
-};
 
 /** Keeps the first message of each field, e.g. `{ username: ['Too short'] }` → `{ username: 'Too short' }`. */
 function toFieldErrors(
@@ -39,6 +36,7 @@ function toFieldErrors(
 
 export function AuthForm({ mode, redirectTo }: AuthFormProps) {
   const router = useRouter();
+  const { t } = useI18n();
   const setUser = useAuthStore((state) => state.setUser);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -74,11 +72,7 @@ export function AuthForm({ mode, redirectTo }: AuthFormProps) {
         : await login(credentials);
 
       setUser(user);
-      toast.success(
-        isSignup
-          ? `Welcome, ${user.username}! Your account is ready.`
-          : `Welcome back, ${user.username}!`
-      );
+      toast.success(format(t.auth[mode].welcome, { username: user.username }));
       router.push(redirectTo);
     } catch (error) {
       const apiFieldErrors =
@@ -86,9 +80,7 @@ export function AuthForm({ mode, redirectTo }: AuthFormProps) {
       setFieldErrors(apiFieldErrors);
       if (Object.keys(apiFieldErrors).length === 0) {
         setFormError(
-          error instanceof ApiError
-            ? error.message
-            : 'Something went wrong. Please try again.'
+          error instanceof ApiError ? error.message : t.common.unknownError
         );
       }
       setIsSubmitting(false);
@@ -109,26 +101,22 @@ export function AuthForm({ mode, redirectTo }: AuthFormProps) {
       <FormField
         id="username"
         name="username"
-        label="Username"
+        label={t.auth.username}
         autoComplete="username"
         autoCapitalize="none"
         spellCheck={false}
         required
-        hint={
-          isSignup
-            ? '3 to 20 characters: letters, numbers and underscores.'
-            : undefined
-        }
+        hint={isSignup ? t.auth.usernameHint : undefined}
         error={fieldErrors.username}
       />
       <FormField
         id="password"
         name="password"
         type="password"
-        label="Password"
+        label={t.auth.password}
         autoComplete={isSignup ? 'new-password' : 'current-password'}
         required
-        hint={isSignup ? 'At least 8 characters.' : undefined}
+        hint={isSignup ? t.auth.passwordHint : undefined}
         error={fieldErrors.password}
       />
       {isSignup ? (
@@ -136,7 +124,7 @@ export function AuthForm({ mode, redirectTo }: AuthFormProps) {
           id="confirmPassword"
           name="confirmPassword"
           type="password"
-          label="Confirm password"
+          label={t.auth.confirmPassword}
           autoComplete="new-password"
           required
           error={fieldErrors.confirmPassword}
@@ -149,7 +137,7 @@ export function AuthForm({ mode, redirectTo }: AuthFormProps) {
         disabled={isSubmitting}
         className="h-11 w-full text-base"
       >
-        {isSubmitting ? SUBMIT_LABELS[mode].pending : SUBMIT_LABELS[mode].idle}
+        {isSubmitting ? t.auth[mode].pending : t.auth[mode].submit}
       </Button>
     </form>
   );

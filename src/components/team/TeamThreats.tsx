@@ -1,8 +1,12 @@
+'use client';
+
 import { ShieldCheck } from 'lucide-react';
 
+import { useI18n } from '@/components/i18n/I18nProvider';
 import { PokemonAvatar } from '@/components/pokemon/PokemonAvatar';
 import { TypeBadge } from '@/components/pokemon/TypeBadge';
 import { Panel } from '@/components/ui/Panel';
+import { format, plural } from '@/lib/i18n/format';
 import type { TypeMatchup } from '@/lib/type-chart';
 import type { PokemonSummary } from '@/schemas/pokemon';
 
@@ -13,11 +17,14 @@ interface TeamThreatsProps {
 
 /** Attack types that hit several team members super-effectively. */
 export function TeamThreats({ threats, members }: TeamThreatsProps) {
+  const { t, locale } = useI18n();
+  const text = t.analysis.threats;
+
   return (
     <Panel
-      title="Watch out for"
+      title={text.title}
       titleId="team-threats"
-      description="Attack types that deal double damage (or more) to several of your Pokémon."
+      description={text.description}
     >
       {threats.length === 0 ? (
         <p className="bg-muted flex items-center gap-2 rounded-xl px-4 py-3 text-sm">
@@ -25,7 +32,7 @@ export function TeamThreats({ threats, members }: TeamThreatsProps) {
             aria-hidden="true"
             className="size-5 shrink-0 text-emerald-600"
           />
-          No attack type hits more than one of your Pokémon hard.
+          {text.none}
         </p>
       ) : (
         <ul className="divide-border divide-y">
@@ -44,15 +51,18 @@ export function TeamThreats({ threats, members }: TeamThreatsProps) {
                 </div>
                 <div className="min-w-40 flex-1 text-sm">
                   <p className="font-medium">
-                    Hits {threat.weak} of your {members.length} Pokémon hard
+                    {format(text.hits, {
+                      weak: threat.weak,
+                      total: members.length,
+                    })}
                   </p>
                   <p className="text-muted-foreground">
                     {threat.resistant === 0
-                      ? 'None of them resists it'
-                      : `${threat.resistant} of them can take the hit`}
+                      ? text.noResistance
+                      : plural(locale, threat.resistant, text.resistance)}
                   </p>
                 </div>
-                <ul className="flex -space-x-2" aria-label="Weak Pokémon">
+                <ul className="flex -space-x-2" aria-label={text.weakPokemon}>
                   {weakMembers.map((member) => (
                     <li key={member.id}>
                       <PokemonAvatar pokemon={member} size="sm" />

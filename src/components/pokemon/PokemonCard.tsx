@@ -1,9 +1,12 @@
+'use client';
+
 import Image from 'next/image';
 import Link from 'next/link';
 
 import { useI18n } from '@/components/i18n/I18nProvider';
 import { TypeBadge } from '@/components/pokemon/TypeBadge';
 import { AddToTeamButton } from '@/components/team/AddToTeamButton';
+import { format } from '@/lib/i18n/format';
 import { formatPokedexNumber, formatPokemonName } from '@/lib/pokemon';
 import { TYPE_STYLES } from '@/lib/type-styles';
 import { cn } from '@/lib/utils';
@@ -16,7 +19,7 @@ interface PokemonCardProps {
 }
 
 export function PokemonCard({ pokemon, eager = false }: PokemonCardProps) {
-  const { localePath } = useI18n();
+  const { t, localePath } = useI18n();
   const name = formatPokemonName(pokemon.name);
 
   return (
@@ -34,7 +37,7 @@ export function PokemonCard({ pokemon, eager = false }: PokemonCardProps) {
         {pokemon.image ? (
           <Image
             src={pokemon.image}
-            alt={`Official artwork of ${name}`}
+            alt={format(t.pokemon.artworkAlt, { name })}
             width={160}
             height={160}
             sizes="160px"
@@ -59,7 +62,10 @@ export function PokemonCard({ pokemon, eager = false }: PokemonCardProps) {
             {name}
           </Link>
         </h2>
-        <ul className="flex flex-wrap gap-1.5" aria-label="Types">
+        <ul
+          className="flex flex-wrap gap-1.5"
+          aria-label={t.pokemon.typesLabel}
+        >
           {pokemon.types.map((type) => (
             <li key={type}>
               <TypeBadge type={type} />

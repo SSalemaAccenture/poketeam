@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { useShallow } from 'zustand/react/shallow';
 
 import { useI18n } from '@/components/i18n/I18nProvider';
+import { format, formatNodes } from '@/lib/i18n/format';
 import { stripLocale } from '@/lib/i18n/paths';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/store/auth-store';
@@ -20,7 +21,7 @@ const PILL_CLASSES =
 export function UserMenu() {
   const router = useRouter();
   const pathname = usePathname();
-  const { localePath } = useI18n();
+  const { t, localePath } = useI18n();
   const { user, status, logout } = useAuthStore(
     useShallow((state) => ({
       user: state.user,
@@ -37,11 +38,11 @@ export function UserMenu() {
       clearTeam();
       useOakStore.getState().reset();
       useOakStore.getState().close();
-      toast('You are logged out. See you soon!');
+      toast(t.userMenu.loggedOut);
       router.push(localePath('/'));
       router.refresh();
     } catch {
-      toast.error('Logging out failed. Please try again.');
+      toast.error(t.userMenu.logOutFailed);
     }
   }
 
@@ -60,7 +61,7 @@ export function UserMenu() {
         href={localePath('/login')}
         className={`${PILL_CLASSES} bg-white/15 text-white hover:bg-white/25`}
       >
-        Log in
+        {t.userMenu.logIn}
       </Link>
     );
   }
@@ -70,12 +71,14 @@ export function UserMenu() {
   return (
     <div className="flex items-center gap-1">
       <span className="hidden text-sm text-white/85 lg:inline">
-        Hi, <strong className="text-white">{user.username}</strong>
+        {formatNodes(t.userMenu.greeting, {
+          username: <strong className="text-white">{user.username}</strong>,
+        })}
       </span>
       <Link
         href={localePath('/teams')}
         aria-current={isMyTeamsActive ? 'page' : undefined}
-        title="My teams"
+        title={t.userMenu.myTeams}
         className={cn(
           PILL_CLASSES,
           isMyTeamsActive
@@ -84,17 +87,17 @@ export function UserMenu() {
         )}
       >
         <BookMarked aria-hidden="true" className="size-4" />
-        <span className="max-sm:sr-only">My teams</span>
+        <span className="max-sm:sr-only">{t.userMenu.myTeams}</span>
       </Link>
       <button
         type="button"
         onClick={handleLogout}
-        aria-label={`Log out ${user.username}`}
-        title="Log out"
+        aria-label={format(t.userMenu.logOutUser, { username: user.username })}
+        title={t.userMenu.logOut}
         className={`${PILL_CLASSES} text-white/85 hover:bg-white/15 hover:text-white`}
       >
         <LogOut aria-hidden="true" className="size-4" />
-        <span className="max-sm:sr-only">Log out</span>
+        <span className="max-sm:sr-only">{t.userMenu.logOut}</span>
       </button>
     </div>
   );

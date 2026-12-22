@@ -1,13 +1,9 @@
 import { formatPokemonName } from '@/lib/pokemon';
 import type { PokemonSummary, PokemonType } from '@/schemas/pokemon';
 
-export const SORT_OPTIONS = [
-  { value: 'number', label: 'Pokédex number' },
-  { value: 'name-asc', label: 'Name (A–Z)' },
-  { value: 'name-desc', label: 'Name (Z–A)' },
-] as const;
+export const SORT_ORDERS = ['number', 'name-asc', 'name-desc'] as const;
 
-export type PokedexSort = (typeof SORT_OPTIONS)[number]['value'];
+export type PokedexSort = (typeof SORT_ORDERS)[number];
 
 export interface PokedexFilters {
   query: string;

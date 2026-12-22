@@ -1,5 +1,9 @@
+'use client';
+
+import { useI18n } from '@/components/i18n/I18nProvider';
 import { TypeBadge } from '@/components/pokemon/TypeBadge';
 import { Panel } from '@/components/ui/Panel';
+import { format } from '@/lib/i18n/format';
 import { POKEMON_TYPES, type PokemonType } from '@/schemas/pokemon';
 
 /** How many types the team's own types can hit super-effectively. */
@@ -8,26 +12,28 @@ export function TeamCoverage({
 }: {
   uncoveredTypes: PokemonType[];
 }) {
+  const { t } = useI18n();
+  const text = t.analysis.coverage;
   const total = POKEMON_TYPES.length;
   const covered = total - uncoveredTypes.length;
 
   return (
     <Panel
-      title="Attack coverage"
+      title={text.title}
       titleId="team-coverage"
-      description="Types your Pokémon can hit for double damage with moves of their own type."
+      description={text.description}
     >
       <div className="space-y-2">
         <p className="font-heading text-3xl font-semibold tabular-nums">
           {covered}
           <span className="text-muted-foreground text-lg">
             {' '}
-            / {total} types
+            {format(text.outOf, { total })}
           </span>
         </p>
         <div
           role="meter"
-          aria-label="Attack coverage"
+          aria-label={text.title}
           aria-valuemin={0}
           aria-valuemax={total}
           aria-valuenow={covered}
@@ -43,9 +49,7 @@ export function TeamCoverage({
 
       {uncoveredTypes.length > 0 ? (
         <div className="mt-5 space-y-2">
-          <p className="text-sm font-medium">
-            No super-effective attack against
-          </p>
+          <p className="text-sm font-medium">{text.uncovered}</p>
           <ul className="flex flex-wrap gap-1.5">
             {uncoveredTypes.map((type) => (
               <li key={type}>
@@ -55,9 +59,7 @@ export function TeamCoverage({
           </ul>
         </div>
       ) : (
-        <p className="text-muted-foreground mt-5 text-sm">
-          Your team can hit every type hard.
-        </p>
+        <p className="text-muted-foreground mt-5 text-sm">{text.complete}</p>
       )}
     </Panel>
   );

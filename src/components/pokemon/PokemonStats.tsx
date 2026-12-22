@@ -1,13 +1,5 @@
+import { getDictionary } from '@/lib/i18n/server';
 import type { Pokemon } from '@/schemas/pokemon';
-
-const STAT_LABELS: Record<string, string> = {
-  hp: 'HP',
-  attack: 'Attack',
-  defense: 'Defense',
-  'special-attack': 'Sp. Atk',
-  'special-defense': 'Sp. Def',
-  speed: 'Speed',
-};
 
 // The highest base stat of any Pokémon is 255.
 const MAX_BASE_STAT = 255;
@@ -19,7 +11,9 @@ function getBarColor(value: number): string {
   return 'bg-[#2BB673]';
 }
 
-export function PokemonStats({ stats }: { stats: Pokemon['stats'] }) {
+export async function PokemonStats({ stats }: { stats: Pokemon['stats'] }) {
+  const t = await getDictionary();
+  const labels: Record<string, string> = t.pokemon.stats;
   const total = stats.reduce((sum, stat) => sum + stat.value, 0);
 
   return (
@@ -30,7 +24,7 @@ export function PokemonStats({ stats }: { stats: Pokemon['stats'] }) {
           className="grid grid-cols-[5rem_2.5rem_1fr] items-center gap-3"
         >
           <dt className="text-muted-foreground text-sm">
-            {STAT_LABELS[stat.name] ?? stat.name}
+            {labels[stat.name] ?? stat.name}
           </dt>
           <dd className="text-right font-semibold tabular-nums">
             {stat.value}
@@ -50,7 +44,7 @@ export function PokemonStats({ stats }: { stats: Pokemon['stats'] }) {
         </div>
       ))}
       <div className="border-border grid grid-cols-[5rem_2.5rem_1fr] items-center gap-3 border-t pt-3">
-        <dt className="text-sm font-semibold">Total</dt>
+        <dt className="text-sm font-semibold">{t.pokemon.total}</dt>
         <dd className="text-right font-semibold tabular-nums">{total}</dd>
       </div>
     </dl>

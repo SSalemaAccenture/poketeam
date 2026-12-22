@@ -10,7 +10,8 @@ import { TypeBadge } from '@/components/pokemon/TypeBadge';
 import { AddToTeamButton } from '@/components/team/AddToTeamButton';
 import { getPokemon, getPokemonSpecies } from '@/lib/api/pokemon';
 import { localizePath } from '@/lib/i18n/paths';
-import { getLocale } from '@/lib/i18n/server';
+import { format, formatMeasure } from '@/lib/i18n/format';
+import { getDictionary, getLocale } from '@/lib/i18n/server';
 import {
   formatPokedexNumber,
   formatPokemonName,
@@ -32,10 +33,13 @@ export async function generateMetadata(
 ): Promise<Metadata> {
   const { id } = await props.params;
   const parsedId = PokemonIdSchema.safeParse(id);
-  const pokemon = parsedId.success ? await getPokemon(parsedId.data) : null;
+  const [pokemon, t] = await Promise.all([
+    parsedId.success ? getPokemon(parsedId.data) : null,
+    getDictionary(),
+  ]);
 
   return {
-    title: pokemon ? formatPokemonName(pokemon.name) : 'Pokémon not found',
+    title: pokemon ? formatPokemonName(pokemon.name) : t.pokemon.notFound,
   };
 }
 
@@ -62,7 +66,7 @@ export default async function PokemonDetailsPage(
     notFound();
   }
 
-  const locale = await getLocale();
+  const [locale, t] = await Promise.all([getLocale(), getDictionary()]);
   const name = formatPokemonName(pokemon.name);
 
   return (
@@ -72,7 +76,7 @@ export default async function PokemonDetailsPage(
         className="text-muted-foreground hover:text-foreground focus-visible:outline-ring inline-flex items-center gap-2 rounded-full text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4"
       >
         <ArrowLeft aria-hidden="true" className="size-4" />
-        Back to the Pokédex
+        {t.pokemon.backToPokedex}
       </Link>
 
       <article className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12">
@@ -85,7 +89,7 @@ export default async function PokemonDetailsPage(
           {pokemon.image ? (
             <Image
               src={pokemon.image}
-              alt={`Official artwork of ${name}`}
+              alt={format(t.pokemon.artworkAlt, { name })}
               width={420}
               height={420}
               sizes="(min-width: 1024px) 420px, 80vw"
@@ -106,7 +110,10 @@ export default async function PokemonDetailsPage(
             {species?.genus ? (
               <p className="text-muted-foreground">{species.genus}</p>
             ) : null}
-            <ul className="flex flex-wrap gap-2" aria-label="Types">
+            <ul
+              className="flex flex-wrap gap-2"
+              aria-label={t.pokemon.typesLabel}
+            >
               {pokemon.types.map((type) => (
                 <li key={type}>
                   <TypeBadge type={type} size="md" />
@@ -123,25 +130,31 @@ export default async function PokemonDetailsPage(
 
           <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">
             <div className="bg-card ring-border rounded-2xl p-4 ring-1">
-              <dt className="text-muted-foreground text-sm">Height</dt>
+              <dt className="text-muted-foreground text-sm">
+                {t.pokemon.height}
+              </dt>
               <dd className="font-heading text-xl font-semibold">
-                {pokemon.heightInMeters} m
+                {formatMeasure(locale, pokemon.heightInMeters, 'meter')}
               </dd>
             </div>
             <div className="bg-card ring-border rounded-2xl p-4 ring-1">
-              <dt className="text-muted-foreground text-sm">Weight</dt>
+              <dt className="text-muted-foreground text-sm">
+                {t.pokemon.weight}
+              </dt>
               <dd className="font-heading text-xl font-semibold">
-                {pokemon.weightInKg} kg
+                {formatMeasure(locale, pokemon.weightInKg, 'kilogram')}
               </dd>
             </div>
             <div className="bg-card ring-border col-span-2 rounded-2xl p-4 ring-1 sm:col-span-1">
-              <dt className="text-muted-foreground text-sm">Abilities</dt>
+              <dt className="text-muted-foreground text-sm">
+                {t.pokemon.abilities}
+              </dt>
               {pokemon.abilities.map((ability) => (
                 <dd key={ability.name} className="font-semibold">
                   {formatPokemonName(ability.name)}
                   {ability.isHidden ? (
                     <span className="text-muted-foreground ml-1 text-xs font-normal">
-                      (hidden)
+                      {t.pokemon.hiddenAbility}
                     </span>
                   ) : null}
                 </dd>
@@ -153,7 +166,7 @@ export default async function PokemonDetailsPage(
 
           <section aria-labelledby="base-stats" className="space-y-4">
             <h2 id="base-stats" className="text-2xl font-semibold">
-              Base stats
+              {t.pokemon.baseStats}
             </h2>
             <PokemonStats stats={pokemon.stats} />
           </section>

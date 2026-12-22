@@ -4,29 +4,32 @@ import Link from 'next/link';
 import { AuthCard } from '@/components/auth/AuthCard';
 import { AuthForm } from '@/components/auth/AuthForm';
 import { localizePath } from '@/lib/i18n/paths';
-import { getLocale } from '@/lib/i18n/server';
+import { getDictionary, getLocale } from '@/lib/i18n/server';
 import { getSafeRedirect } from '@/lib/redirect';
 
-export const metadata: Metadata = { title: 'Create an account' };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getDictionary();
+  return { title: t.auth.signup.metaTitle };
+}
 
 export default async function SignupPage(props: PageProps<'/[lang]/signup'>) {
   const { next } = await props.searchParams;
-  const locale = await getLocale();
+  const [locale, t] = await Promise.all([getLocale(), getDictionary()]);
   // `next` has no language: the user stays in the language of this page.
   const nextPath = getSafeRedirect(next);
 
   return (
     <AuthCard
-      title="Become a trainer"
-      description="Create a free account to save your teams. No email needed."
+      title={t.auth.signup.title}
+      description={t.auth.signup.description}
       footer={
         <>
-          Already have an account?{' '}
+          {t.auth.signup.switchPrompt}{' '}
           <Link
             href={`${localizePath(locale, '/login')}?next=${encodeURIComponent(nextPath)}`}
             className="text-primary font-medium underline-offset-4 hover:underline"
           >
-            Log in
+            {t.auth.signup.switchLink}
           </Link>
         </>
       }

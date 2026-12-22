@@ -4,18 +4,26 @@ import { analyzeTeam, type TeamAnalysis } from '@/lib/type-chart';
 
 export type TeamGrade = 'S' | 'A' | 'B' | 'C' | 'D';
 
-export interface ScoreCriterion {
-  label: string;
-  description: string;
-  points: number;
-  max: number;
-}
+/**
+ * The facts behind each criterion. Components turn them into sentences in the
+ * user's language, so this file stays free of any text.
+ */
+export type ScoreCriterion = { points: number; max: number } & (
+  | { id: 'offense'; covered: number; total: number }
+  | {
+      id: 'defense';
+      resisted: number;
+      total: number;
+      sharedWeaknesses: number;
+    }
+  | { id: 'variety'; distinctTypes: number; filled: number; slots: number }
+);
 
 export interface TeamScore {
   /** Sum of the criteria, out of 100. */
   total: number;
   grade: TeamGrade;
-  criteria: [ScoreCriterion, ScoreCriterion, ScoreCriterion];
+  criteria: ScoreCriterion[];
 }
 
 const TYPE_COUNT = POKEMON_TYPES.length;
@@ -29,10 +37,6 @@ const GRADE_THRESHOLDS: [number, TeamGrade][] = [
   [56, 'B'],
   [42, 'C'],
 ];
-
-function plural(count: number, word: string, pluralWord = `${word}s`) {
-  return `${count} ${count === 1 ? word : pluralWord}`;
-}
 
 export function getTeamGrade(total: number): TeamGrade {
   return GRADE_THRESHOLDS.find(([minimum]) => total >= minimum)?.[1] ?? 'D';
@@ -81,22 +85,27 @@ export function scoreTeam(
     grade: getTeamGrade(total),
     criteria: [
       {
-        label: 'Offense',
-        description: `Hits ${covered} of ${TYPE_COUNT} types super-effectively`,
+        id: 'offense',
         points: offense,
         max: 40,
+        covered,
+        total: TYPE_COUNT,
       },
       {
-        label: 'Defense',
-        description: `Resists ${answered} of ${TYPE_COUNT} attack types, ${plural(analysis.threats.length, 'shared weakness', 'shared weaknesses')}`,
+        id: 'defense',
         points: defense,
         max: 40,
+        resisted: answered,
+        total: TYPE_COUNT,
+        sharedWeaknesses: analysis.threats.length,
       },
       {
-        label: 'Variety',
-        description: `${plural(distinctTypes, 'type')}, ${members.length} of ${MAX_TEAM_SIZE} slots filled`,
+        id: 'variety',
         points: variety,
         max: 20,
+        distinctTypes,
+        filled: members.length,
+        slots: MAX_TEAM_SIZE,
       },
     ],
   };

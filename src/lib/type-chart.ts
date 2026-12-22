@@ -202,22 +202,3 @@ export function formatMultiplier(multiplier: number): string {
   const fractions: Record<number, string> = { 0.5: '½', 0.25: '¼' };
   return `×${fractions[multiplier] ?? multiplier}`;
 }
-
-function listTypes(types: PokemonType[]): string {
-  const names = types.map(
-    (type) => type.charAt(0).toUpperCase() + type.slice(1)
-  );
-  return names.length > 1
-    ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`
-    : names[0];
-}
-
-/** One plain-language sentence summing up the analysis. */
-export function getTeamVerdict({ threats }: TeamAnalysis): string {
-  if (threats.length === 0) {
-    return 'Well balanced: no attack type hits more than one of your Pokémon hard.';
-  }
-
-  const mainThreats = threats.slice(0, 2).map((threat) => threat.type);
-  return `Watch out for ${listTypes(mainThreats)} attacks: they hit several of your Pokémon hard.`;
-}

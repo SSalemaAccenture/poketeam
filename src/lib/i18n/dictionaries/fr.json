@@ -1,5 +1,363 @@
 {
   "language": {
     "label": "Langue"
+  },
+  "metadata": {
+    "title": "PokéTeam — Pokédex et créateur d’équipe",
+    "description": "Explorez les 151 Pokémon originaux, composez votre équipe de six et vérifiez ses faiblesses de type."
+  },
+  "layout": {
+    "skipToContent": "Aller au contenu",
+    "mainNavigation": "Navigation principale",
+    "home": "Accueil",
+    "pokedex": "Pokédex",
+    "team": "Équipe",
+    "teamCounterSuffix": "Pokémon",
+    "footer": {
+      "credits": "Données issues de {pokeapi}. Réalisé pour l’Accenture React Academy.",
+      "trademark": "Pokémon et les noms des Pokémon sont des marques de Nintendo, Game Freak et The Pokémon Company."
+    }
+  },
+  "userMenu": {
+    "logIn": "Se connecter",
+    "greeting": "Bonjour, {username}",
+    "myTeams": "Mes équipes",
+    "logOut": "Se déconnecter",
+    "logOutUser": "Déconnecter {username}",
+    "loggedOut": "Vous êtes déconnecté. À bientôt !",
+    "logOutFailed": "La déconnexion a échoué. Veuillez réessayer."
+  },
+  "common": {
+    "errorTitle": "Une erreur est survenue",
+    "tryAgain": "Réessayer",
+    "undo": "Annuler",
+    "viewTeam": "Voir l’équipe",
+    "cancel": "Annuler",
+    "unknownError": "Une erreur est survenue. Veuillez réessayer."
+  },
+  "home": {
+    "title": "Créez l’{highlight} de vos rêves",
+    "titleHighlight": "équipe Pokémon",
+    "intro": "PokéTeam est un Pokédex et un créateur d’équipe pour les dresseurs débutants comme pour les vétérans de Kanto. Choisissez six des 151 Pokémon originaux, voyez comment votre équipe résiste à chaque type et demandez conseil au Professeur Chen.",
+    "signUp": "Créez un compte et composez votre équipe",
+    "explore": "Explorer le Pokédex",
+    "buildTeam": "Composer une équipe",
+    "showcaseTitle": "Les classiques de Kanto",
+    "showcaseCount": "{count} / {max} Pokémon",
+    "howItWorks": "Comment ça marche",
+    "steps": [
+      {
+        "title": "Explorez le Pokédex",
+        "description": "Parcourez les 151 Pokémon originaux. Cherchez par nom ou par numéro et filtrez par type."
+      },
+      {
+        "title": "Composez votre équipe",
+        "description": "Choisissez jusqu’à six favoris. Votre équipe vous suit sur chaque page, même après un rafraîchissement."
+      },
+      {
+        "title": "Lisez l’analyse",
+        "description": "Voyez d’un coup d’œil quels types d’attaque menacent votre équipe et lesquels elle frappe fort."
+      },
+      {
+        "title": "Demandez au Professeur Chen",
+        "description": "Discutez avec le professeur pour faire examiner votre équipe ou en créer une à partir d’une simple idée."
+      }
+    ]
+  },
+  "notFound": {
+    "title": "Cette page a pris la fuite !",
+    "description": "La page que vous cherchez n’existe pas, ou ce Pokémon ne fait pas partie du Pokédex de Kanto.",
+    "back": "Retour au Pokédex"
+  },
+  "auth": {
+    "login": {
+      "metaTitle": "Connexion",
+      "title": "Bon retour, dresseur",
+      "description": "Connectez-vous pour sauvegarder vos équipes et les retrouver sur tous vos appareils.",
+      "switchPrompt": "Nouveau sur PokéTeam ?",
+      "switchLink": "Créer un compte",
+      "submit": "Se connecter",
+      "pending": "Connexion…",
+      "welcome": "Bon retour, {username} !"
+    },
+    "signup": {
+      "metaTitle": "Créer un compte",
+      "title": "Devenez dresseur",
+      "description": "Créez un compte gratuit pour sauvegarder vos équipes. Aucun e-mail nécessaire.",
+      "switchPrompt": "Vous avez déjà un compte ?",
+      "switchLink": "Se connecter",
+      "submit": "Créer mon compte",
+      "pending": "Création de votre compte…",
+      "welcome": "Bienvenue, {username} ! Votre compte est prêt."
+    },
+    "username": "Nom d’utilisateur",
+    "usernameHint": "3 à 20 caractères : lettres, chiffres et tirets bas.",
+    "password": "Mot de passe",
+    "passwordHint": "Au moins 8 caractères.",
+    "confirmPassword": "Confirmer le mot de passe"
+  },
+  "pokedex": {
+    "title": "Pokédex",
+    "description": "Les 151 Pokémon de la région de Kanto. Cherchez, filtrez par type et ouvrez une fiche pour en savoir plus.",
+    "loadingDescription": "Capture de tous les Pokémon de Kanto en cours…",
+    "errorTitle": "Le Pokédex est hors de portée",
+    "errorDescription": "Impossible de charger les données de PokéAPI. Vérifiez votre connexion et réessayez.",
+    "searchLabel": "Rechercher par nom ou numéro",
+    "searchPlaceholder": "Rechercher par nom ou numéro…",
+    "sortLabel": "Trier par",
+    "sort": {
+      "number": "Numéro du Pokédex",
+      "name-asc": "Nom (A–Z)",
+      "name-desc": "Nom (Z–A)"
+    },
+    "typeFilterLabel": "Filtrer par type",
+    "typeFilterToggle": "Type :",
+    "allTypes": "Tous les types",
+    "results": {
+      "one": "{shown} Pokémon affiché sur {total}",
+      "other": "{shown} Pokémon affichés sur {total}"
+    },
+    "noResultsTitle": "Aucun Pokémon trouvé",
+    "noResultsDescription": "Aucun Pokémon ne correspond à votre recherche. Essayez un autre nom, numéro ou type.",
+    "clearFilters": "Effacer les filtres"
+  },
+  "pokemon": {
+    "loading": "Chargement des Pokémon",
+    "notFound": "Pokémon introuvable",
+    "artworkAlt": "Illustration officielle de {name}",
+    "typesLabel": "Types",
+    "backToPokedex": "Retour au Pokédex",
+    "height": "Taille",
+    "weight": "Poids",
+    "abilities": "Talents",
+    "hiddenAbility": "(caché)",
+    "baseStats": "Statistiques de base",
+    "total": "Total",
+    "stats": {
+      "hp": "PV",
+      "attack": "Attaque",
+      "defense": "Défense",
+      "special-attack": "Atq. Spé.",
+      "special-defense": "Déf. Spé.",
+      "speed": "Vitesse"
+    },
+    "navigationLabel": "Navigation dans le Pokédex",
+    "previous": "Précédent",
+    "next": "Suivant"
+  },
+  "types": {
+    "normal": "Normal",
+    "fire": "Feu",
+    "water": "Eau",
+    "electric": "Électrik",
+    "grass": "Plante",
+    "ice": "Glace",
+    "fighting": "Combat",
+    "poison": "Poison",
+    "ground": "Sol",
+    "flying": "Vol",
+    "psychic": "Psy",
+    "bug": "Insecte",
+    "rock": "Roche",
+    "ghost": "Spectre",
+    "dragon": "Dragon",
+    "dark": "Ténèbres",
+    "steel": "Acier",
+    "fairy": "Fée"
+  },
+  "team": {
+    "metaTitle": "Mon équipe",
+    "title": "Mon équipe",
+    "description": "Votre équipe actuelle de six Pokémon maximum, et comment elle s’en sort face à chaque type.",
+    "add": "Ajouter à l’équipe",
+    "addNamed": "Ajouter {name} à l’équipe",
+    "removeNamed": "Retirer {name} de l’équipe",
+    "inTeam": "Dans votre équipe — retirer",
+    "joined": "{name} rejoint votre équipe !",
+    "left": "{name} a quitté votre équipe.",
+    "full": "Votre équipe est complète ({max}/{max})",
+    "fullDescription": "Retirez un Pokémon avant d’ajouter {name}.",
+    "loading": "Chargement de votre équipe",
+    "emptyTitle": "Votre équipe est vide",
+    "emptyDescription": "Parcourez le Pokédex et ajoutez jusqu’à six Pokémon pour commencer votre équipe.",
+    "explore": "Explorer le Pokédex",
+    "addPokemon": "Ajouter un Pokémon",
+    "members": "Vos Pokémon",
+    "clear": "Vider l’équipe",
+    "cleared": "Votre équipe a été vidée."
+  },
+  "saveTeam": {
+    "visitorTitle": "Envie de garder cette équipe ?",
+    "visitorDescription": "Connectez-vous pour la sauvegarder sur votre compte et la retrouver sur tous vos appareils.",
+    "logIn": "Se connecter pour sauvegarder",
+    "signUp": "Créer un compte",
+    "createTitle": "Sauvegarder cette équipe",
+    "createDescription": "Donnez-lui un nom pour la retrouver plus tard dans Mes équipes.",
+    "updateTitle": "Mettre à jour votre équipe sauvegardée",
+    "updateDescription": "Chargée depuis « {name} ». Mettez-la à jour, ou gardez les deux en la sauvegardant comme nouvelle équipe.",
+    "nameLabel": "Nom de l’équipe",
+    "namePlaceholder": "ex. Champions de Kanto",
+    "saving": "Sauvegarde…",
+    "save": "Sauvegarder l’équipe",
+    "update": "Mettre à jour l’équipe",
+    "saveAsNew": "Sauvegarder comme nouvelle",
+    "saved": "« {name} » sauvegardée",
+    "updated": "« {name} » mise à jour",
+    "myTeams": "Mes équipes",
+    "sessionExpired": "Votre session a expiré. Veuillez vous reconnecter.",
+    "teamGone": "Cette équipe n’existe plus. Sauvegardez-la plutôt comme nouvelle équipe."
+  },
+  "savedTeams": {
+    "metaTitle": "Mes équipes",
+    "title": "Mes équipes",
+    "description": "Les équipes sauvegardées sur votre compte. Chargez-en une dans le créateur pour la modifier.",
+    "loading": "Chargement de vos équipes",
+    "errorTitle": "Impossible de charger vos équipes",
+    "errorDescription": "Veuillez réessayer dans un instant.",
+    "emptyTitle": "Aucune équipe sauvegardée",
+    "emptyDescription": "Composez une équipe de six Pokémon maximum, donnez-lui un nom et sauvegardez-la : elle apparaîtra ici.",
+    "buildTeam": "Composer une équipe",
+    "count": {
+      "one": "{count} équipe sauvegardée sur {max}",
+      "other": "{count} équipes sauvegardées sur {max}"
+    },
+    "loaded": "« {name} » est maintenant dans le créateur d’équipe.",
+    "renamed": "Renommée en « {name} ».",
+    "renameFailed": "Impossible de renommer l’équipe.",
+    "deleted": "« {name} » a été supprimée.",
+    "deleteFailed": "Impossible de supprimer « {name} ». Veuillez réessayer.",
+    "card": {
+      "nameLabel": "Nom de l’équipe",
+      "saveName": "Enregistrer le nom",
+      "summary": "{count} Pokémon · Mise à jour le {date}",
+      "membersLabel": "Pokémon de {name}",
+      "confirmLabel": "Confirmer la suppression",
+      "confirm": "Supprimer cette équipe ?",
+      "confirmYes": "Oui, supprimer",
+      "confirmNo": "La garder",
+      "load": "Charger dans le créateur",
+      "rename": "Renommer",
+      "renameNamed": "Renommer {name}",
+      "delete": "Supprimer",
+      "deleteNamed": "Supprimer {name}"
+    }
+  },
+  "analysis": {
+    "title": "Analyse des types",
+    "verdictBalanced": "Bien équilibrée : aucun type d’attaque ne frappe fort plus d’un de vos Pokémon.",
+    "verdictThreats": "Attention aux attaques de type {types} : elles frappent fort plusieurs de vos Pokémon.",
+    "rating": {
+      "title": "Note de l’équipe",
+      "description": "La polyvalence de votre équipe, jugée sur ses types.",
+      "outOf": "/ 100",
+      "gradeLabel": "Rang {grade}, {total} sur 100",
+      "grades": {
+        "S": "Équipe exceptionnelle",
+        "A": "Très bonne équipe",
+        "B": "Bonne équipe",
+        "C": "Équipe inégale",
+        "D": "Équipe fragile"
+      },
+      "offense": "Attaque",
+      "offenseDetails": "Super efficace contre {covered} types sur {total}",
+      "defense": "Défense",
+      "defenseDetails": "Résiste à {resisted} types d’attaque sur {total}, {weaknesses}",
+      "sharedWeaknesses": {
+        "one": "{count} faiblesse partagée",
+        "other": "{count} faiblesses partagées"
+      },
+      "variety": "Variété",
+      "varietyDetails": "{types}, {filled}/{max} Pokémon dans l’équipe",
+      "distinctTypes": {
+        "one": "{count} type",
+        "other": "{count} types"
+      }
+    },
+    "threats": {
+      "title": "Attention à",
+      "description": "Les types d’attaque qui infligent des dégâts doublés (ou plus) à plusieurs de vos Pokémon.",
+      "none": "Aucun type d’attaque ne frappe fort plus d’un de vos Pokémon.",
+      "hits": "Frappe fort {weak} de vos {total} Pokémon",
+      "noResistance": "Aucun d’eux n’y résiste",
+      "resistance": {
+        "one": "{count} d’entre eux encaisse le coup",
+        "other": "{count} d’entre eux encaissent le coup"
+      },
+      "weakPokemon": "Pokémon vulnérables"
+    },
+    "coverage": {
+      "title": "Couverture offensive",
+      "description": "Les types que vos Pokémon frappent pour des dégâts doublés avec les capacités de leur propre type.",
+      "outOf": "/ {total} types",
+      "uncovered": "Aucune attaque super efficace contre",
+      "complete": "Votre équipe peut frapper fort tous les types."
+    },
+    "chart": {
+      "title": "Tableau des faiblesses",
+      "description": "Les dégâts que chaque type d’attaque inflige à chacun de vos Pokémon. Les lignes en rouge sont des types d’attaque auxquels plusieurs d’entre eux sont vulnérables.",
+      "legendLabel": "Légende",
+      "legend": {
+        "veryWeak": "Très vulnérable",
+        "weak": "Vulnérable",
+        "resists": "Résiste",
+        "stronglyResists": "Résiste fortement",
+        "immune": "Immunisé",
+        "normal": "Dégâts normaux"
+      },
+      "caption": "Multiplicateur de dégâts de chaque type d’attaque contre chacun de vos Pokémon",
+      "attackType": "Type d’attaque",
+      "weak": "Faible",
+      "resist": "Résiste"
+    }
+  },
+  "oak": {
+    "name": "Professeur Chen",
+    "role": "Professeur Pokémon",
+    "open": "Discuter avec le Professeur Chen",
+    "close": "Fermer la discussion avec le Professeur Chen",
+    "ask": "Demander au Professeur Chen",
+    "newConversation": "Nouvelle conversation",
+    "newConversationLabel": "Commencer une nouvelle conversation",
+    "greeting": "Bonjour ! Je suis le Professeur Chen. Dites-moi de quelle équipe vous rêvez, ou demandez-moi d’examiner la vôtre.",
+    "visitorGreeting": "Bonjour ! Connectez-vous pour que je puisse examiner votre équipe et vous aider à en créer une nouvelle.",
+    "logIn": "Se connecter pour discuter",
+    "conversationLabel": "Conversation avec le Professeur Chen",
+    "suggestionsLabel": "Suggestions",
+    "suggestedChangesLabel": "Changements proposés",
+    "thinking": "Le Professeur Chen réfléchit…",
+    "disclaimer": "Les réponses de l’IA, fournies par Claude, peuvent contenir des erreurs.",
+    "remaining": {
+      "one": "{count} message restant cette heure-ci.",
+      "other": "{count} messages restants cette heure-ci."
+    },
+    "messageLabel": "Message au Professeur Chen",
+    "messagePlaceholder": "Demandez une équipe ou un conseil…",
+    "send": "Envoyer le message",
+    "charactersLeft": {
+      "one": "{count} caractère restant",
+      "other": "{count} caractères restants"
+    },
+    "prompts": {
+      "review": "Pouvez-vous examiner mon équipe actuelle et proposer des améliorations ?",
+      "balanced": "Créez-moi une équipe équilibrée",
+      "brock": "J’ai besoin d’une équipe pour battre les Pokémon Roche de Pierre"
+    },
+    "swap": {
+      "swapLabel": "Remplacer {outgoing} par {incoming}",
+      "addLabel": "Ajouter {incoming} à l’équipe",
+      "doneLabel": "{label} (fait)",
+      "swap": "Remplacer",
+      "add": "Ajouter",
+      "done": "Fait",
+      "cannotJoin": "{name} ne peut pas rejoindre l’équipe telle qu’elle est.",
+      "replaced": "{incoming} remplace {outgoing}.",
+      "joined": "{name} rejoint votre équipe !"
+    },
+    "proposal": {
+      "loadedToast": "« {name} » est maintenant dans votre créateur d’équipe.",
+      "load": "Charger dans le créateur d’équipe",
+      "loaded": "Chargée dans votre équipe"
+    },
+    "error": "Le Professeur Chen n’a pas pu répondre."
   }
 }

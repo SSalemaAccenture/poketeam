@@ -1,9 +1,12 @@
+'use client';
+
 import { X } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 
 import { useI18n } from '@/components/i18n/I18nProvider';
 import { TypeBadge } from '@/components/pokemon/TypeBadge';
+import { format } from '@/lib/i18n/format';
 import { formatPokedexNumber, formatPokemonName } from '@/lib/pokemon';
 import { TYPE_STYLES } from '@/lib/type-styles';
 import { cn } from '@/lib/utils';
@@ -15,7 +18,7 @@ interface TeamMemberCardProps {
 }
 
 export function TeamMemberCard({ pokemon, onRemove }: TeamMemberCardProps) {
-  const { localePath } = useI18n();
+  const { t, localePath } = useI18n();
   const name = formatPokemonName(pokemon.name);
 
   return (
@@ -29,7 +32,7 @@ export function TeamMemberCard({ pokemon, onRemove }: TeamMemberCardProps) {
         {pokemon.image ? (
           <Image
             src={pokemon.image}
-            alt={`Official artwork of ${name}`}
+            alt={format(t.pokemon.artworkAlt, { name })}
             width={140}
             height={140}
             sizes="140px"
@@ -49,7 +52,7 @@ export function TeamMemberCard({ pokemon, onRemove }: TeamMemberCardProps) {
             {name}
           </Link>
         </h3>
-        <ul className="flex flex-wrap gap-1" aria-label="Types">
+        <ul className="flex flex-wrap gap-1" aria-label={t.pokemon.typesLabel}>
           {pokemon.types.map((type) => (
             <li key={type}>
               <TypeBadge type={type} />
@@ -60,8 +63,8 @@ export function TeamMemberCard({ pokemon, onRemove }: TeamMemberCardProps) {
       <button
         type="button"
         onClick={() => onRemove(pokemon)}
-        aria-label={`Remove ${name} from team`}
-        title={`Remove ${name} from team`}
+        aria-label={format(t.team.removeNamed, { name })}
+        title={format(t.team.removeNamed, { name })}
         className="bg-card text-muted-foreground ring-border hover:text-destructive focus-visible:outline-ring absolute top-2 right-2 flex size-8 items-center justify-center rounded-full shadow ring-1 transition focus-visible:outline-2 focus-visible:outline-offset-2"
       >
         <X aria-hidden="true" className="size-4" />

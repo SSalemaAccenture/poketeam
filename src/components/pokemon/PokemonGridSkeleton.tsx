@@ -1,9 +1,16 @@
 import { GRID_CLASSES } from '@/components/pokemon/PokemonGrid';
 
 /** Placeholder grid displayed while the Pokédex is loading. */
-export function PokemonGridSkeleton({ count = 10 }: { count?: number }) {
+export function PokemonGridSkeleton({
+  count = 10,
+  label,
+}: {
+  count?: number;
+  /** Announced to screen readers while the Pokédex is loading. */
+  label: string;
+}) {
   return (
-    <div role="status" aria-label="Loading Pokémon">
+    <div role="status" aria-label={label}>
       <ul className={GRID_CLASSES} aria-hidden="true">
         {Array.from({ length: count }, (_, index) => (
           <li

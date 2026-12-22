@@ -7,6 +7,7 @@ import { useShallow } from 'zustand/react/shallow';
 
 import { useI18n } from '@/components/i18n/I18nProvider';
 import { Button } from '@/components/ui/button';
+import { format } from '@/lib/i18n/format';
 import { formatPokemonName } from '@/lib/pokemon';
 import { cn } from '@/lib/utils';
 import type { PokemonSummary } from '@/schemas/pokemon';
@@ -23,7 +24,7 @@ export function AddToTeamButton({
   variant = 'default',
 }: AddToTeamButtonProps) {
   const router = useRouter();
-  const { localePath } = useI18n();
+  const { t, localePath } = useI18n();
   const { hasHydrated, isInTeam, addMember, removeMember } = useTeamStore(
     useShallow((state) => ({
       hasHydrated: state.hasHydrated,
@@ -34,27 +35,29 @@ export function AddToTeamButton({
   );
 
   const name = formatPokemonName(pokemon.name);
-  const label = isInTeam ? `Remove ${name} from team` : `Add ${name} to team`;
+  const label = format(isInTeam ? t.team.removeNamed : t.team.addNamed, {
+    name,
+  });
 
   function handleClick() {
     if (isInTeam) {
       removeMember(pokemon.id);
-      toast(`${name} left your team.`);
+      toast(format(t.team.left, { name }));
       return;
     }
 
     const result = addMember(pokemon);
 
     if (result === 'added') {
-      toast.success(`${name} joined your team!`, {
+      toast.success(format(t.team.joined, { name }), {
         action: {
-          label: 'View team',
+          label: t.common.viewTeam,
           onClick: () => router.push(localePath('/team')),
         },
       });
     } else if (result === 'team-full') {
-      toast.error(`Your team is full (${MAX_TEAM_SIZE}/${MAX_TEAM_SIZE})`, {
-        description: `Remove a Pokémon before adding ${name}.`,
+      toast.error(format(t.team.full, { max: MAX_TEAM_SIZE }), {
+        description: format(t.team.fullDescription, { name }),
       });
     }
   }
@@ -91,7 +94,7 @@ export function AddToTeamButton({
       className="h-11 px-5 text-base"
     >
       <Icon data-icon="inline-start" />
-      {isInTeam ? 'In your team — remove' : 'Add to team'}
+      {isInTeam ? t.team.inTeam : t.team.add}
     </Button>
   );
 }

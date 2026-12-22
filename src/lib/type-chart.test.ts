@@ -4,7 +4,6 @@ import {
   analyzeTeam,
   formatMultiplier,
   getDamageMultiplier,
-  getTeamVerdict,
 } from '@/lib/type-chart';
 import type { PokemonSummary, PokemonType } from '@/schemas/pokemon';
 
@@ -59,25 +58,6 @@ describe('analyzeTeam', () => {
     expect(uncoveredTypes).not.toContain('flying');
     expect(uncoveredTypes).toContain('ground');
     expect(uncoveredTypes).toHaveLength(16);
-  });
-});
-
-describe('getTeamVerdict', () => {
-  it('names the two biggest threats', () => {
-    const analysis = analyzeTeam([
-      member(6, ['fire', 'flying']),
-      member(130, ['water', 'flying']),
-    ]);
-
-    expect(getTeamVerdict(analysis)).toBe(
-      'Watch out for Electric and Rock attacks: they hit several of your Pokémon hard.'
-    );
-  });
-
-  it('praises a balanced team', () => {
-    expect(getTeamVerdict(analyzeTeam([member(25, ['electric'])]))).toMatch(
-      /^Well balanced/
-    );
   });
 });
 

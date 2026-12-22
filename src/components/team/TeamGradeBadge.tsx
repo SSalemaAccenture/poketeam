@@ -1,3 +1,7 @@
+'use client';
+
+import { useI18n } from '@/components/i18n/I18nProvider';
+import { format } from '@/lib/i18n/format';
 import type { TeamGrade, TeamScore } from '@/lib/team-score';
 import { cn } from '@/lib/utils';
 
@@ -7,14 +11,6 @@ const GRADE_STYLES: Record<TeamGrade, string> = {
   B: 'bg-sky-100 text-sky-800 ring-sky-300',
   C: 'bg-orange-100 text-orange-800 ring-orange-300',
   D: 'bg-zinc-100 text-zinc-700 ring-zinc-300',
-};
-
-export const GRADE_LABELS: Record<TeamGrade, string> = {
-  S: 'Outstanding',
-  A: 'Strong',
-  B: 'Solid',
-  C: 'Uneven',
-  D: 'Fragile',
 };
 
 interface TeamGradeBadgeProps {
@@ -29,10 +25,15 @@ export function TeamGradeBadge({
   size = 'sm',
   className,
 }: TeamGradeBadgeProps) {
+  const { t } = useI18n();
+
   return (
     <span
       role="img"
-      aria-label={`Grade ${score.grade}, ${score.total} out of 100`}
+      aria-label={format(t.analysis.rating.gradeLabel, {
+        grade: score.grade,
+        total: score.total,
+      })}
       className={cn(
         'font-heading inline-flex shrink-0 items-center justify-center font-bold ring-1 ring-inset',
         size === 'lg'

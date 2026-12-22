@@ -12,6 +12,8 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { FormField } from '@/components/ui/FormField';
 import { ApiError } from '@/lib/api/client';
 import { saveTeam, updateSavedTeam } from '@/lib/api/teams';
+import { format } from '@/lib/i18n/format';
+import type { Dictionary } from '@/lib/i18n/types';
 import { TeamNameSchema } from '@/schemas/team';
 import { useAuthStore } from '@/store/auth-store';
 import { useTeamStore } from '@/store/team-store';
@@ -19,19 +21,17 @@ import { useTeamStore } from '@/store/team-store';
 const PANEL_CLASSES =
   'space-y-4 rounded-2xl border border-border bg-card p-5 shadow-xs sm:p-6';
 
-function getErrorMessage(error: unknown): string {
+function getErrorMessage(error: unknown, t: Dictionary): string {
   if (error instanceof ApiError && error.status === 401) {
-    return 'Your session has expired. Please log in again.';
+    return t.saveTeam.sessionExpired;
   }
-  return error instanceof Error
-    ? error.message
-    : 'Something went wrong. Please try again.';
+  return error instanceof Error ? error.message : t.common.unknownError;
 }
 
 /** Saves the current team to the user's account, or updates the saved team it came from. */
 export function SaveTeamPanel() {
   const router = useRouter();
-  const { localePath } = useI18n();
+  const { t, localePath } = useI18n();
   const { user, authStatus } = useAuthStore(
     useShallow((state) => ({ user: state.user, authStatus: state.status }))
   );
@@ -60,23 +60,21 @@ export function SaveTeamPanel() {
     return (
       <section aria-labelledby="save-team" className={PANEL_CLASSES}>
         <h2 id="save-team" className="text-xl font-semibold">
-          Want to keep this team?
+          {t.saveTeam.visitorTitle}
         </h2>
-        <p className="text-muted-foreground">
-          Log in to save it to your account and find it again on any device.
-        </p>
+        <p className="text-muted-foreground">{t.saveTeam.visitorDescription}</p>
         <div className="flex flex-wrap gap-3">
           <Link
             href={`${localePath('/login')}?next=/team`}
             className={buttonVariants()}
           >
-            Log in to save
+            {t.saveTeam.logIn}
           </Link>
           <Link
             href={`${localePath('/signup')}?next=/team`}
             className={buttonVariants({ variant: 'outline' })}
           >
-            Create an account
+            {t.saveTeam.signUp}
           </Link>
         </div>
       </section>
@@ -106,10 +104,12 @@ export function SaveTeamPanel() {
       setSource({ id: team.id, name: team.name });
       setName(team.name);
       toast.success(
-        mode === 'update' ? `“${team.name}” updated` : `“${team.name}” saved`,
+        format(mode === 'update' ? t.saveTeam.updated : t.saveTeam.saved, {
+          name: team.name,
+        }),
         {
           action: {
-            label: 'My teams',
+            label: t.saveTeam.myTeams,
             onClick: () => router.push(localePath('/teams')),
           },
         }
@@ -121,9 +121,9 @@ export function SaveTeamPanel() {
         saveError.status === 404
       ) {
         setSource(null);
-        setError('This team no longer exists. Save it as a new team instead.');
+        setError(t.saveTeam.teamGone);
       } else {
-        setError(getErrorMessage(saveError));
+        setError(getErrorMessage(saveError, t));
       }
     } finally {
       setIsSaving(false);
@@ -139,12 +139,12 @@ export function SaveTeamPanel() {
     <section aria-labelledby="save-team" className={PANEL_CLASSES}>
       <div>
         <h2 id="save-team" className="text-xl font-semibold">
-          {source ? 'Update your saved team' : 'Save this team'}
+          {source ? t.saveTeam.updateTitle : t.saveTeam.createTitle}
         </h2>
         <p className="text-muted-foreground text-sm">
           {source
-            ? `Loaded from “${source.name}”. Update it, or keep both by saving a new team.`
-            : 'Give it a name to find it later in My teams.'}
+            ? format(t.saveTeam.updateDescription, { name: source.name })
+            : t.saveTeam.createDescription}
         </p>
       </div>
       <form
@@ -156,8 +156,8 @@ export function SaveTeamPanel() {
           <FormField
             id="team-name"
             name="name"
-            label="Team name"
-            placeholder="e.g. Kanto champions"
+            label={t.saveTeam.nameLabel}
+            placeholder={t.saveTeam.namePlaceholder}
             maxLength={40}
             value={name}
             onChange={(event) => setName(event.target.value)}
@@ -167,7 +167,11 @@ export function SaveTeamPanel() {
         <div className="flex flex-wrap gap-2 sm:pt-7">
           <Button type="submit" size="lg" disabled={isSaving} className="h-11">
             <Save data-icon="inline-start" />
-            {isSaving ? 'Saving…' : source ? 'Update team' : 'Save team'}
+            {isSaving
+              ? t.saveTeam.saving
+              : source
+                ? t.saveTeam.update
+                : t.saveTeam.save}
           </Button>
           {source ? (
             <Button
@@ -178,7 +182,7 @@ export function SaveTeamPanel() {
               onClick={() => void save('create')}
               className="h-11"
             >
-              Save as new
+              {t.saveTeam.saveAsNew}
             </Button>
           ) : null}
         </div>

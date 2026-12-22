@@ -3,8 +3,10 @@
 import { ArrowRight, Check, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 
+import { useI18n } from '@/components/i18n/I18nProvider';
 import { PokemonAvatar } from '@/components/pokemon/PokemonAvatar';
 import { Button } from '@/components/ui/button';
+import { format } from '@/lib/i18n/format';
 import { formatPokemonName } from '@/lib/pokemon';
 import type { OakSwap } from '@/schemas/professor-oak';
 import { useTeamStore } from '@/store/team-store';
@@ -17,23 +19,25 @@ interface OakSwapCardProps {
 
 /** One change suggested for the current team, applied with one click. */
 export function OakSwapCard({ swap, isApplied, onApplied }: OakSwapCardProps) {
+  const { t } = useI18n();
+  const text = t.oak.swap;
   const replaceMember = useTeamStore((state) => state.replaceMember);
   const incoming = formatPokemonName(swap.with.name);
   const outgoing = swap.replace ? formatPokemonName(swap.replace.name) : null;
   const label = outgoing
-    ? `Swap ${outgoing} for ${incoming}`
-    : `Add ${incoming} to the team`;
+    ? format(text.swapLabel, { outgoing, incoming })
+    : format(text.addLabel, { incoming });
 
   function handleApply() {
     if (!replaceMember(swap.replace?.id ?? null, swap.with)) {
-      toast.error(`${incoming} can't join the team as it is now.`);
+      toast.error(format(text.cannotJoin, { name: incoming }));
       return;
     }
     onApplied();
     toast.success(
       outgoing
-        ? `${incoming} replaced ${outgoing}.`
-        : `${incoming} joined your team!`
+        ? format(text.replaced, { incoming, outgoing })
+        : format(text.joined, { name: incoming })
     );
   }
 
@@ -62,10 +66,10 @@ export function OakSwapCard({ swap, isApplied, onApplied }: OakSwapCardProps) {
         variant={isApplied ? 'outline' : 'default'}
         disabled={isApplied}
         onClick={handleApply}
-        aria-label={isApplied ? `${label} (done)` : label}
+        aria-label={isApplied ? format(text.doneLabel, { label }) : label}
       >
         {isApplied ? <Check data-icon="inline-start" /> : null}
-        {isApplied ? 'Done' : outgoing ? 'Swap' : 'Add'}
+        {isApplied ? text.done : outgoing ? text.swap : text.add}
       </Button>
     </li>
   );

@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { useI18n } from '@/components/i18n/I18nProvider';
 import { PokemonAvatar } from '@/components/pokemon/PokemonAvatar';
 import { Button } from '@/components/ui/button';
+import { format } from '@/lib/i18n/format';
 import { formatPokemonName } from '@/lib/pokemon';
 import type { OakNewTeam } from '@/schemas/professor-oak';
 import { useTeamStore } from '@/store/team-store';
@@ -24,7 +25,7 @@ export function OakTeamProposal({
   onLoaded,
 }: OakTeamProposalProps) {
   const router = useRouter();
-  const { localePath } = useI18n();
+  const { t, localePath } = useI18n();
   const setTeam = useTeamStore((state) => state.setTeam);
   const setSource = useTeamStore((state) => state.setSource);
 
@@ -36,13 +37,13 @@ export function OakTeamProposal({
     setSource(null);
     onLoaded();
 
-    toast.success(`“${team.name}” is now in your team builder.`, {
+    toast.success(format(t.oak.proposal.loadedToast, { name: team.name }), {
       action: {
-        label: 'View team',
+        label: t.common.viewTeam,
         onClick: () => router.push(localePath('/team')),
       },
       cancel: {
-        label: 'Undo',
+        label: t.common.undo,
         onClick: () => {
           setTeam(previousMembers);
           setSource(previousSource);
@@ -81,7 +82,7 @@ export function OakTeamProposal({
         ) : (
           <Download data-icon="inline-start" />
         )}
-        {isLoaded ? 'Loaded into your team' : 'Load into team builder'}
+        {isLoaded ? t.oak.proposal.loaded : t.oak.proposal.load}
       </Button>
     </div>
   );

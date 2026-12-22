@@ -4,29 +4,32 @@ import Link from 'next/link';
 import { AuthCard } from '@/components/auth/AuthCard';
 import { AuthForm } from '@/components/auth/AuthForm';
 import { localizePath } from '@/lib/i18n/paths';
-import { getLocale } from '@/lib/i18n/server';
+import { getDictionary, getLocale } from '@/lib/i18n/server';
 import { getSafeRedirect } from '@/lib/redirect';
 
-export const metadata: Metadata = { title: 'Log in' };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getDictionary();
+  return { title: t.auth.login.metaTitle };
+}
 
 export default async function LoginPage(props: PageProps<'/[lang]/login'>) {
   const { next } = await props.searchParams;
-  const locale = await getLocale();
+  const [locale, t] = await Promise.all([getLocale(), getDictionary()]);
   // `next` has no language: the user stays in the language of this page.
   const nextPath = getSafeRedirect(next);
 
   return (
     <AuthCard
-      title="Welcome back, trainer"
-      description="Log in to save your teams and find them on any device."
+      title={t.auth.login.title}
+      description={t.auth.login.description}
       footer={
         <>
-          New to PokéTeam?{' '}
+          {t.auth.login.switchPrompt}{' '}
           <Link
             href={`${localizePath(locale, '/signup')}?next=${encodeURIComponent(nextPath)}`}
             className="text-primary font-medium underline-offset-4 hover:underline"
           >
-            Create an account
+            {t.auth.login.switchLink}
           </Link>
         </>
       }

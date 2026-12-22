@@ -19,8 +19,8 @@ describe('PokemonCard', () => {
     expect(
       screen.getByRole('img', { name: 'Official artwork of Bulbasaur' })
     ).toHaveAttribute('src', bulbasaur.image);
-    expect(screen.getByText('grass')).toBeVisible();
-    expect(screen.getByText('poison')).toBeVisible();
+    expect(screen.getByText('Grass')).toBeVisible();
+    expect(screen.getByText('Poison')).toBeVisible();
   });
 
   it('renders a placeholder when the artwork is missing', () => {

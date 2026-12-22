@@ -3,6 +3,7 @@
 import { ChevronDown } from 'lucide-react';
 import { useId, useState } from 'react';
 
+import { useI18n } from '@/components/i18n/I18nProvider';
 import { TypeIcon } from '@/components/pokemon/TypeIcon';
 import { TYPE_STYLES } from '@/lib/type-styles';
 import { cn } from '@/lib/utils';
@@ -19,15 +20,12 @@ const CHIP_CLASSES =
 const IDLE_CHIP_CLASSES =
   'bg-card text-foreground ring-border hover:ring-foreground/40';
 
-function capitalize(text: string): string {
-  return text.charAt(0).toUpperCase() + text.slice(1);
-}
-
 /**
  * Type chips. On mobile they are folded behind a toggle button and shown as a
  * grid; from `sm` up they are always visible and wrap on several lines.
  */
 export function TypeFilter({ value, onChange }: TypeFilterProps) {
+  const { t } = useI18n();
   const [isOpen, setIsOpen] = useState(false);
   const panelId = useId();
 
@@ -45,13 +43,15 @@ export function TypeFilter({ value, onChange }: TypeFilterProps) {
         onClick={() => setIsOpen((open) => !open)}
         className="border-input bg-card focus-visible:border-ring focus-visible:ring-ring/30 flex h-11 w-full items-center gap-2 rounded-full border px-4 text-sm shadow-xs transition outline-none focus-visible:ring-3 sm:hidden"
       >
-        <span className="text-muted-foreground">Type:</span>
+        <span className="text-muted-foreground">
+          {t.pokedex.typeFilterToggle}
+        </span>
         {value === 'all' ? (
-          <span className="font-medium">All types</span>
+          <span className="font-medium">{t.pokedex.allTypes}</span>
         ) : (
           <span className="flex items-center gap-1.5 font-medium">
             <TypeIcon type={value} className="size-5" />
-            {capitalize(value)}
+            {t.types[value]}
           </span>
         )}
         <ChevronDown
@@ -66,7 +66,7 @@ export function TypeFilter({ value, onChange }: TypeFilterProps) {
       <div
         id={panelId}
         role="group"
-        aria-label="Filter by type"
+        aria-label={t.pokedex.typeFilterLabel}
         className={cn(
           'mt-3 grid-cols-2 gap-1.5 min-[400px]:grid-cols-3 sm:mt-0 sm:flex sm:flex-wrap',
           isOpen ? 'grid' : 'hidden'
@@ -84,7 +84,7 @@ export function TypeFilter({ value, onChange }: TypeFilterProps) {
               : IDLE_CHIP_CLASSES
           )}
         >
-          All types
+          {t.pokedex.allTypes}
         </button>
         {POKEMON_TYPES.map((type) => {
           const isSelected = value === type;
@@ -108,7 +108,7 @@ export function TypeFilter({ value, onChange }: TypeFilterProps) {
               )}
             >
               <TypeIcon type={type} className="size-5" />
-              {capitalize(type)}
+              {t.types[type]}
             </button>
           );
         })}

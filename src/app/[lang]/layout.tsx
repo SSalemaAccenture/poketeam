@@ -10,6 +10,7 @@ import { Topbar } from '@/components/layout/Topbar';
 import { ProfessorOakWidget } from '@/components/oak/ProfessorOakWidget';
 import { hasLocale, LOCALES } from '@/lib/i18n/config';
 import { loadDictionary } from '@/lib/i18n/dictionaries';
+import { getDictionary } from '@/lib/i18n/server';
 import { isCoachEnabled } from '@/lib/server/env';
 import { cn } from '@/lib/utils';
 
@@ -18,14 +19,14 @@ import '@/app/globals.css';
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 const fredoka = Fredoka({ subsets: ['latin'], variable: '--font-fredoka' });
 
-export const metadata: Metadata = {
-  title: {
-    default: 'PokéTeam — Pokédex & team builder',
-    template: '%s · PokéTeam',
-  },
-  description:
-    'Explore the 151 original Pokémon, build your team of six and check its type weaknesses.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getDictionary();
+
+  return {
+    title: { default: t.metadata.title, template: '%s · PokéTeam' },
+    description: t.metadata.description,
+  };
+}
 
 /** Pre-renders every page once per language. */
 export function generateStaticParams() {
@@ -56,7 +57,7 @@ export default async function RootLayout({
             href="#main"
             className="focus:bg-card sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:px-4 focus:py-2 focus:shadow-md"
           >
-            Skip to content
+            {dictionary.layout.skipToContent}
           </a>
           <Topbar />
           <main

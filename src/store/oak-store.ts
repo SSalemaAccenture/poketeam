@@ -47,9 +47,6 @@ interface OakState {
 
 let nextId = 1;
 
-export const REVIEW_PROMPT =
-  'Can you review my current team and suggest improvements?';
-
 /**
  * Turns the chat into the history sent to the API. Oak's proposals are written
  * out in words so he remembers them in follow-up questions.

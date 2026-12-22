@@ -1,6 +1,10 @@
-export default function PokemonDetailsLoading() {
+import { getDictionary } from '@/lib/i18n/server';
+
+export default async function PokemonDetailsLoading() {
+  const t = await getDictionary();
+
   return (
-    <div role="status" aria-label="Loading Pokémon" className="space-y-8">
+    <div role="status" aria-label={t.pokemon.loading} className="space-y-8">
       <div className="bg-muted h-5 w-40 animate-pulse rounded-full" />
       <div className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12">
         <div className="bg-muted aspect-square animate-pulse rounded-2xl" />

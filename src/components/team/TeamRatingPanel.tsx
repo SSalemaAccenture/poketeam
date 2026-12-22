@@ -1,15 +1,20 @@
-import { GRADE_LABELS, TeamGradeBadge } from '@/components/team/TeamGradeBadge';
+'use client';
+
+import { useI18n } from '@/components/i18n/I18nProvider';
+import { TeamGradeBadge } from '@/components/team/TeamGradeBadge';
 import { TeamScoreBreakdown } from '@/components/team/TeamScoreBreakdown';
 import { Panel } from '@/components/ui/Panel';
 import type { TeamScore } from '@/lib/team-score';
 
 /** The team's grade and score, with the three criteria behind it. */
 export function TeamRatingPanel({ score }: { score: TeamScore }) {
+  const { t } = useI18n();
+
   return (
     <Panel
-      title="Team rating"
+      title={t.analysis.rating.title}
       titleId="team-rating"
-      description="How versatile your team is, judged on its types."
+      description={t.analysis.rating.description}
     >
       <div className="grid gap-6 md:grid-cols-[auto_1fr] md:items-center">
         <div className="flex items-center gap-4">
@@ -17,10 +22,13 @@ export function TeamRatingPanel({ score }: { score: TeamScore }) {
           <div>
             <p className="font-heading text-3xl font-semibold tabular-nums">
               {score.total}
-              <span className="text-muted-foreground text-lg"> / 100</span>
+              <span className="text-muted-foreground text-lg">
+                {' '}
+                {t.analysis.rating.outOf}
+              </span>
             </p>
             <p className="text-muted-foreground text-sm">
-              {GRADE_LABELS[score.grade]} team
+              {t.analysis.rating.grades[score.grade]}
             </p>
           </div>
         </div>

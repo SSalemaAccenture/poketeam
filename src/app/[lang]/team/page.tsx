@@ -2,17 +2,20 @@ import type { Metadata } from 'next';
 
 import { PageHeader } from '@/components/layout/PageHeader';
 import { TeamBuilder } from '@/components/team/TeamBuilder';
+import { getDictionary } from '@/lib/i18n/server';
 import { isCoachEnabled } from '@/lib/server/env';
 
-export const metadata: Metadata = { title: 'My team' };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getDictionary();
+  return { title: t.team.metaTitle };
+}
 
-export default function TeamPage() {
+export default async function TeamPage() {
+  const t = await getDictionary();
+
   return (
     <>
-      <PageHeader
-        title="My team"
-        description="Your current team of up to six Pokémon, and how it matches up against every type."
-      />
+      <PageHeader title={t.team.title} description={t.team.description} />
       {/* Only a boolean reaches the browser, never the API key itself. */}
       <TeamBuilder coachEnabled={isCoachEnabled()} />
     </>

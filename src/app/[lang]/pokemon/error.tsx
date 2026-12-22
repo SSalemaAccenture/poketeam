@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 
+import { useI18n } from '@/components/i18n/I18nProvider';
 import { ErrorState } from '@/components/ui/ErrorState';
 
 export default function PokedexError({
@@ -11,14 +12,16 @@ export default function PokedexError({
   error: Error & { digest?: string };
   retry: () => void;
 }) {
+  const { t } = useI18n();
+
   useEffect(() => {
     console.error(error);
   }, [error]);
 
   return (
     <ErrorState
-      title="The Pokédex is out of reach"
-      description="We couldn't load Pokémon data from PokéAPI. Check your connection and try again."
+      title={t.pokedex.errorTitle}
+      description={t.pokedex.errorDescription}
       onRetry={retry}
     />
   );

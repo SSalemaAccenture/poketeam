@@ -8,6 +8,8 @@ import {
   useState,
 } from 'react';
 
+import { useI18n } from '@/components/i18n/I18nProvider';
+import { plural } from '@/lib/i18n/format';
 import { MAX_TRAINER_MESSAGE_LENGTH } from '@/schemas/professor-oak';
 
 interface OakComposerProps {
@@ -17,6 +19,7 @@ interface OakComposerProps {
 }
 
 export function OakComposer({ onSend, disabled, inputRef }: OakComposerProps) {
+  const { t, locale } = useI18n();
   const [message, setMessage] = useState('');
   const remaining = MAX_TRAINER_MESSAGE_LENGTH - message.length;
 
@@ -44,7 +47,7 @@ export function OakComposer({ onSend, disabled, inputRef }: OakComposerProps) {
   return (
     <form onSubmit={handleSubmit} className="flex items-end gap-2">
       <label htmlFor="oak-message" className="sr-only">
-        Message Professor Oak
+        {t.oak.messageLabel}
       </label>
       <textarea
         id="oak-message"
@@ -52,7 +55,7 @@ export function OakComposer({ onSend, disabled, inputRef }: OakComposerProps) {
         rows={2}
         value={message}
         maxLength={MAX_TRAINER_MESSAGE_LENGTH}
-        placeholder="Ask for a team or some advice…"
+        placeholder={t.oak.messagePlaceholder}
         onChange={(event) => setMessage(event.target.value)}
         onKeyDown={handleKeyDown}
         aria-describedby={remaining < 50 ? 'oak-message-count' : undefined}
@@ -61,14 +64,14 @@ export function OakComposer({ onSend, disabled, inputRef }: OakComposerProps) {
       <button
         type="submit"
         disabled={disabled || message.trim() === ''}
-        aria-label="Send message"
+        aria-label={t.oak.send}
         className="bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:outline-ring flex size-11 shrink-0 items-center justify-center rounded-xl transition focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40"
       >
         <SendHorizontal aria-hidden="true" className="size-5" />
       </button>
       {remaining < 50 ? (
         <span id="oak-message-count" className="sr-only">
-          {remaining} characters left
+          {plural(locale, remaining, t.oak.charactersLeft)}
         </span>
       ) : null}
     </form>

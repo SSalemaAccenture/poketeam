@@ -11,10 +11,11 @@ import { OakAvatar } from '@/components/oak/OakAvatar';
 import { OakComposer } from '@/components/oak/OakComposer';
 import { OakConversation } from '@/components/oak/OakConversation';
 import { buttonVariants } from '@/components/ui/button';
+import { plural } from '@/lib/i18n/format';
 import { stripLocale } from '@/lib/i18n/paths';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/store/auth-store';
-import { REVIEW_PROMPT, useOakStore } from '@/store/oak-store';
+import { useOakStore } from '@/store/oak-store';
 import { useTeamStore } from '@/store/team-store';
 
 const ICON_BUTTON =
@@ -23,7 +24,7 @@ const ICON_BUTTON =
 /** Floating chat with Professor Oak, available on every page. */
 export function ProfessorOakWidget() {
   const pathname = usePathname();
-  const { localePath } = useI18n();
+  const { t, locale, localePath } = useI18n();
   const launcherRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -75,9 +76,9 @@ export function ProfessorOakWidget() {
   }
 
   const quickPrompts = [
-    ...(members.length > 0 ? [REVIEW_PROMPT] : []),
-    'Build me a balanced team',
-    "I need a team to beat Brock's Rock Pokémon",
+    ...(members.length > 0 ? [t.oak.prompts.review] : []),
+    t.oak.prompts.balanced,
+    t.oak.prompts.brock,
   ];
 
   return (
@@ -98,16 +99,16 @@ export function ProfessorOakWidget() {
                 id="professor-oak-title"
                 className="font-heading text-base leading-tight font-semibold"
               >
-                Professor Oak
+                {t.oak.name}
               </h2>
-              <p className="text-muted-foreground text-xs">Pokémon Professor</p>
+              <p className="text-muted-foreground text-xs">{t.oak.role}</p>
             </div>
             {entries.length > 0 ? (
               <button
                 type="button"
                 onClick={reset}
-                aria-label="Start a new conversation"
-                title="New conversation"
+                aria-label={t.oak.newConversationLabel}
+                title={t.oak.newConversation}
                 className={ICON_BUTTON}
               >
                 <RotateCcw aria-hidden="true" className="size-4" />
@@ -116,7 +117,7 @@ export function ProfessorOakWidget() {
             <button
               type="button"
               onClick={handleClose}
-              aria-label="Close Professor Oak"
+              aria-label={t.oak.close}
               className={ICON_BUTTON}
             >
               <X aria-hidden="true" className="size-5" />
@@ -138,8 +139,7 @@ export function ProfessorOakWidget() {
                 <div className="flex items-start gap-2.5">
                   <OakAvatar className="mt-0.5 size-8" />
                   <p className="bg-muted rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-sm">
-                    Hello there! Log in so I can look at your team and help you
-                    build a new one.
+                    {t.oak.visitorGreeting}
                   </p>
                 </div>
                 <Link
@@ -147,7 +147,7 @@ export function ProfessorOakWidget() {
                   onClick={close}
                   className={cn(buttonVariants(), 'ml-10.5')}
                 >
-                  Log in to chat
+                  {t.oak.logIn}
                 </Link>
               </div>
             )}
@@ -161,9 +161,9 @@ export function ProfessorOakWidget() {
                 inputRef={inputRef}
               />
               <p className="text-muted-foreground text-[0.7rem]">
-                AI answers powered by Claude can be wrong.
+                {t.oak.disclaimer}
                 {remaining !== null
-                  ? ` ${remaining} message${remaining === 1 ? '' : 's'} left this hour.`
+                  ? ` ${plural(locale, remaining, t.oak.remaining)}`
                   : ''}
               </p>
             </footer>
@@ -177,8 +177,8 @@ export function ProfessorOakWidget() {
         onClick={isOpen ? handleClose : open}
         aria-expanded={isOpen}
         aria-controls={isOpen ? 'professor-oak' : undefined}
-        aria-label={isOpen ? 'Close Professor Oak' : 'Chat with Professor Oak'}
-        title="Chat with Professor Oak"
+        aria-label={isOpen ? t.oak.close : t.oak.open}
+        title={t.oak.open}
         className={cn(
           'group focus-visible:outline-ring fixed right-5 bottom-5 z-50 flex size-18 items-center justify-center overflow-hidden rounded-full bg-white shadow-lg ring-2 ring-zinc-900 transition duration-300 hover:-rotate-12 hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-4',
           isOpen && 'max-sm:hidden'
