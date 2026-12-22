@@ -4,6 +4,7 @@ import { RotateCcw, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { type KeyboardEvent, useEffect, useRef } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 
 import { OakAvatar } from '@/components/oak/OakAvatar';
 import { OakComposer } from '@/components/oak/OakComposer';
@@ -23,12 +24,31 @@ export function ProfessorOakWidget() {
   const launcherRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
-  const isOpen = useOakStore((state) => state.isOpen);
-  const entries = useOakStore((state) => state.entries);
-  const status = useOakStore((state) => state.status);
-  const error = useOakStore((state) => state.error);
-  const remaining = useOakStore((state) => state.remainingRequests);
-  const { open, close, send, retry, reset } = useOakStore.getState();
+  const {
+    isOpen,
+    entries,
+    status,
+    error,
+    remainingRequests: remaining,
+    open,
+    close,
+    send,
+    retry,
+    reset,
+  } = useOakStore(
+    useShallow((state) => ({
+      isOpen: state.isOpen,
+      entries: state.entries,
+      status: state.status,
+      error: state.error,
+      remainingRequests: state.remainingRequests,
+      open: state.open,
+      close: state.close,
+      send: state.send,
+      retry: state.retry,
+      reset: state.reset,
+    }))
+  );
 
   const user = useAuthStore((state) => state.user);
   const members = useTeamStore((state) => state.members);

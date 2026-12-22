@@ -3,6 +3,7 @@
 import { Plus, Trash2, Users } from 'lucide-react';
 import Link from 'next/link';
 import { toast } from 'sonner';
+import { useShallow } from 'zustand/react/shallow';
 
 import { AskOakButton } from '@/components/oak/AskOakButton';
 import { SaveTeamPanel } from '@/components/team/SaveTeamPanel';
@@ -33,13 +34,25 @@ export function TeamBuilder({
 }: {
   coachEnabled?: boolean;
 }) {
-  const hasHydrated = useTeamStore((state) => state.hasHydrated);
-  const members = useTeamStore((state) => state.members);
-  const source = useTeamStore((state) => state.source);
-  const removeMember = useTeamStore((state) => state.removeMember);
-  const clearTeam = useTeamStore((state) => state.clearTeam);
-  const setTeam = useTeamStore((state) => state.setTeam);
-  const setSource = useTeamStore((state) => state.setSource);
+  const {
+    hasHydrated,
+    members,
+    source,
+    removeMember,
+    clearTeam,
+    setTeam,
+    setSource,
+  } = useTeamStore(
+    useShallow((state) => ({
+      hasHydrated: state.hasHydrated,
+      members: state.members,
+      source: state.source,
+      removeMember: state.removeMember,
+      clearTeam: state.clearTeam,
+      setTeam: state.setTeam,
+      setSource: state.setSource,
+    }))
+  );
 
   if (!hasHydrated) {
     return (

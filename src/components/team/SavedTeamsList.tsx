@@ -4,6 +4,7 @@ import { BookmarkX } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
+import { useShallow } from 'zustand/react/shallow';
 
 import { SavedTeamCard } from '@/components/team/SavedTeamCard';
 import { buttonVariants } from '@/components/ui/button';
@@ -18,9 +19,13 @@ const GRID_CLASSES = 'grid gap-4 md:grid-cols-2 lg:grid-cols-3';
 export function SavedTeamsList() {
   const router = useRouter();
   const { teams, status, error, reload, rename, remove } = useSavedTeams();
-  const loadTeam = useTeamStore((state) => state.loadTeam);
-  const source = useTeamStore((state) => state.source);
-  const setSource = useTeamStore((state) => state.setSource);
+  const { loadTeam, source, setSource } = useTeamStore(
+    useShallow((state) => ({
+      loadTeam: state.loadTeam,
+      source: state.source,
+      setSource: state.setSource,
+    }))
+  );
 
   if (status === 'loading') {
     return (

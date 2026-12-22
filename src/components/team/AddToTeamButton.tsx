@@ -3,6 +3,7 @@
 import { Check, Plus } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
+import { useShallow } from 'zustand/react/shallow';
 
 import { Button } from '@/components/ui/button';
 import { formatPokemonName } from '@/lib/pokemon';
@@ -21,12 +22,14 @@ export function AddToTeamButton({
   variant = 'default',
 }: AddToTeamButtonProps) {
   const router = useRouter();
-  const hasHydrated = useTeamStore((state) => state.hasHydrated);
-  const isInTeam = useTeamStore((state) =>
-    state.members.some((m) => m.id === pokemon.id)
+  const { hasHydrated, isInTeam, addMember, removeMember } = useTeamStore(
+    useShallow((state) => ({
+      hasHydrated: state.hasHydrated,
+      isInTeam: state.members.some((m) => m.id === pokemon.id),
+      addMember: state.addMember,
+      removeMember: state.removeMember,
+    }))
   );
-  const addMember = useTeamStore((state) => state.addMember);
-  const removeMember = useTeamStore((state) => state.removeMember);
 
   const name = formatPokemonName(pokemon.name);
   const label = isInTeam ? `Remove ${name} from team` : `Add ${name} to team`;

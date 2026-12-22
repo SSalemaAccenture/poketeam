@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { type FormEvent, useState } from 'react';
 import { toast } from 'sonner';
+import { useShallow } from 'zustand/react/shallow';
 
 import { Button, buttonVariants } from '@/components/ui/button';
 import { FormField } from '@/components/ui/FormField';
@@ -29,11 +30,16 @@ function getErrorMessage(error: unknown): string {
 /** Saves the current team to the user's account, or updates the saved team it came from. */
 export function SaveTeamPanel() {
   const router = useRouter();
-  const user = useAuthStore((state) => state.user);
-  const authStatus = useAuthStore((state) => state.status);
-  const members = useTeamStore((state) => state.members);
-  const source = useTeamStore((state) => state.source);
-  const setSource = useTeamStore((state) => state.setSource);
+  const { user, authStatus } = useAuthStore(
+    useShallow((state) => ({ user: state.user, authStatus: state.status }))
+  );
+  const { members, source, setSource } = useTeamStore(
+    useShallow((state) => ({
+      members: state.members,
+      source: state.source,
+      setSource: state.setSource,
+    }))
+  );
 
   const [name, setName] = useState(source?.name ?? '');
   const [error, setError] = useState<string | null>(null);

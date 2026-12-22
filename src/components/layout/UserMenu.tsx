@@ -4,6 +4,7 @@ import { BookMarked, LogOut } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { toast } from 'sonner';
+import { useShallow } from 'zustand/react/shallow';
 
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/store/auth-store';
@@ -17,9 +18,13 @@ const PILL_CLASSES =
 export function UserMenu() {
   const router = useRouter();
   const pathname = usePathname();
-  const user = useAuthStore((state) => state.user);
-  const status = useAuthStore((state) => state.status);
-  const logout = useAuthStore((state) => state.logout);
+  const { user, status, logout } = useAuthStore(
+    useShallow((state) => ({
+      user: state.user,
+      status: state.status,
+      logout: state.logout,
+    }))
+  );
   const clearTeam = useTeamStore((state) => state.clearTeam);
 
   async function handleLogout() {
