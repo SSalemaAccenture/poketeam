@@ -1,4 +1,4 @@
-import { Search } from 'lucide-react';
+import { ChevronDown, Search } from 'lucide-react';
 
 import { TypeIcon } from '@/components/pokemon/TypeIcon';
 import {
@@ -53,17 +53,18 @@ export function PokedexToolbar({ filters, onChange }: PokedexToolbarProps) {
           />
         </div>
 
-        <div>
+        <div className="relative sm:w-48">
           <label htmlFor="pokedex-sort" className="sr-only">
             Sort by
           </label>
+          {/* The native arrow can't be padded, so it is replaced by an icon. */}
           <select
             id="pokedex-sort"
             value={filters.sort}
             onChange={(event) =>
               onChange({ ...filters, sort: event.target.value as PokedexSort })
             }
-            className={`${FIELD_CLASSES} sm:w-48`}
+            className={`${FIELD_CLASSES} cursor-pointer appearance-none pr-10`}
           >
             {SORT_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>
@@ -71,6 +72,10 @@ export function PokedexToolbar({ filters, onChange }: PokedexToolbarProps) {
               </option>
             ))}
           </select>
+          <ChevronDown
+            aria-hidden="true"
+            className="text-muted-foreground pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2"
+          />
         </div>
       </div>
 
