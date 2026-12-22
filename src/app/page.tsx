@@ -1,10 +1,8 @@
-import { ArrowRight } from 'lucide-react';
 import Image from 'next/image';
-import Link from 'next/link';
 
+import { HomeCallToAction } from '@/components/auth/HomeCallToAction';
 import { OakAvatar } from '@/components/oak/OakAvatar';
 import { TypeIcon } from '@/components/pokemon/TypeIcon';
-import { buttonVariants } from '@/components/ui/button';
 import { getPokemonSummaries } from '@/lib/api/pokemon';
 import { formatPokedexNumber, formatPokemonName } from '@/lib/pokemon';
 import { TYPE_STYLES } from '@/lib/type-styles';
@@ -51,28 +49,7 @@ export default async function HomePage() {
             veterans. Pick six of the original 151 Pokémon, see how your team
             holds up against every type, and get advice from Professor Oak.
           </p>
-          <div className="flex flex-wrap gap-3">
-            <Link
-              href="/pokemon"
-              className={buttonVariants({
-                size: 'lg',
-                className: 'h-12 px-6 text-base',
-              })}
-            >
-              Explore the Pokédex
-              <ArrowRight data-icon="inline-end" />
-            </Link>
-            <Link
-              href="/team"
-              className={buttonVariants({
-                size: 'lg',
-                variant: 'outline',
-                className: 'border-foreground/15 bg-card h-12 px-6 text-base',
-              })}
-            >
-              Build a team
-            </Link>
-          </div>
+          <HomeCallToAction />
         </div>
 
         <figure className="border-border bg-card rounded-2xl border p-4 shadow-sm sm:p-5">
