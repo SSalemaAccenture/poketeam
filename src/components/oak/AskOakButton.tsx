@@ -9,7 +9,7 @@ import { useTeamStore } from '@/store/team-store';
 
 /** Opens the Professor Oak chat and asks him to review the current team. */
 export function AskOakButton() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const user = useAuthStore((state) => state.user);
   const members = useTeamStore((state) => state.members);
   const status = useOakStore((state) => state.status);
@@ -18,10 +18,10 @@ export function AskOakButton() {
     const { open, send } = useOakStore.getState();
     open();
     if (user && members.length > 0) {
-      void send(
-        t.oak.prompts.review,
-        members.map((member) => member.id)
-      );
+      void send(t.oak.prompts.review, {
+        teamIds: members.map((member) => member.id),
+        locale,
+      });
     }
   }
 

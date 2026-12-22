@@ -1,4 +1,5 @@
 import { getPokemonSummaries } from '@/lib/api/pokemon';
+import { loadDictionary } from '@/lib/i18n/dictionaries';
 import { filterNewTeam, filterSwaps } from '@/lib/oak-rules';
 import { consumeOakRequest, refundOakRequest } from '@/lib/server/ai-usage';
 import { isCoachEnabled } from '@/lib/server/env';
@@ -33,7 +34,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const { messages, teamIds } = body.data;
+    const { messages, teamIds, locale } = body.data;
     // Types come from PokéAPI, not from the browser, so the facts in the prompt are trusted.
     const team = await getPokemonSummaries(teamIds);
 
@@ -44,7 +45,7 @@ export async function POST(request: Request) {
 
     let answer: OakAnswer;
     try {
-      answer = await askProfessorOak(messages, team);
+      answer = await askProfessorOak(messages, team, locale);
     } catch (aiError) {
       console.error(aiError);
       await refundOakRequest(quota.counterIds);
@@ -53,7 +54,8 @@ export async function POST(request: Request) {
 
     // Never trust the AI blindly: keep only suggestions that follow our rules.
     const swaps = filterSwaps(answer.swaps, teamIds);
-    const newTeam = filterNewTeam(answer.newTeam);
+    const { oak } = await loadDictionary(locale);
+    const newTeam = filterNewTeam(answer.newTeam, oak.defaultTeamName);
 
     const ids = [
       ...swaps.map((swap) => swap.withPokemonId),

@@ -37,6 +37,7 @@ function oakRequest(body: unknown) {
 const askToBuild = {
   messages: [{ role: 'user', content: 'Build me a water team' }],
   teamIds: [6, 25],
+  locale: 'en',
 };
 
 describe('POST /api/professor-oak', () => {
@@ -131,10 +132,11 @@ describe('POST /api/professor-oak', () => {
     const response = await POST(oakRequest(askToBuild));
 
     expect(response.status).toBe(200);
-    expect(askProfessorOak).toHaveBeenCalledWith(askToBuild.messages, [
-      summary(6),
-      summary(25),
-    ]);
+    expect(askProfessorOak).toHaveBeenCalledWith(
+      askToBuild.messages,
+      [summary(6), summary(25)],
+      'en'
+    );
     expect(await response.json()).toEqual({
       message: 'Here is a splashy team!',
       swaps: [

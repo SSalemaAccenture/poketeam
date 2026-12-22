@@ -92,6 +92,7 @@ describe('ProfessorOakWidget', () => {
     expect(sendToProfessorOak).toHaveBeenCalledWith({
       messages: [{ role: 'user', content: 'Build me a team' }],
       teamIds: [1],
+      locale: 'en',
     });
 
     fireEvent.click(

@@ -357,7 +357,8 @@
       "load": "Load into team builder",
       "loaded": "Loaded into your team"
     },
-    "error": "Professor Oak could not answer."
+    "error": "Professor Oak could not answer.",
+    "defaultTeamName": "Professor Oak’s team"
   },
   "errors": {
     "invalidFields": "Some fields are invalid.",

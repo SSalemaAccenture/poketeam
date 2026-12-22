@@ -58,8 +58,14 @@ export function filterSwaps(swaps: Swap[], teamIds: number[]): Swap[] {
   return valid;
 }
 
-/** Keeps up to six different Kanto Pokémon, or returns null when nothing usable is left. */
-export function filterNewTeam(newTeam: OakAnswer['newTeam']): NewTeam | null {
+/**
+ * Keeps up to six different Kanto Pokémon, or returns null when nothing usable is left.
+ * `fallbackName` names the team when the AI gave it none.
+ */
+export function filterNewTeam(
+  newTeam: OakAnswer['newTeam'],
+  fallbackName: string
+): NewTeam | null {
   if (!newTeam) {
     return null;
   }
@@ -80,5 +86,5 @@ export function filterNewTeam(newTeam: OakAnswer['newTeam']): NewTeam | null {
     return null;
   }
 
-  return { name: newTeam.name.trim() || 'Professor Oak’s team', members };
+  return { name: newTeam.name.trim() || fallbackName, members };
 }

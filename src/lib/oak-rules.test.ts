@@ -76,13 +76,16 @@ describe('filterSwaps', () => {
 
 describe('filterNewTeam', () => {
   it('keeps up to six different Kanto Pokémon', () => {
-    const result = filterNewTeam({
-      name: ' Rain dance ',
-      members: [7, 7, 152, 54, 55, 60, 61, 62, 130].map((pokemonId) => ({
-        pokemonId,
-        reason: ' Water power ',
-      })),
-    });
+    const result = filterNewTeam(
+      {
+        name: ' Rain dance ',
+        members: [7, 7, 152, 54, 55, 60, 61, 62, 130].map((pokemonId) => ({
+          pokemonId,
+          reason: ' Water power ',
+        })),
+      },
+      'Oak’s team'
+    );
 
     expect(result?.name).toBe('Rain dance');
     expect(result?.members.map((member) => member.pokemonId)).toEqual([
@@ -93,7 +96,19 @@ describe('filterNewTeam', () => {
 
   it('returns null when no member is valid', () => {
     expect(
-      filterNewTeam({ name: 'Johto', members: [{ pokemonId: 152, reason }] })
+      filterNewTeam(
+        { name: 'Johto', members: [{ pokemonId: 152, reason }] },
+        'Oak’s team'
+      )
     ).toBeNull();
+  });
+
+  it('names an unnamed team with the fallback name', () => {
+    expect(
+      filterNewTeam(
+        { name: '  ', members: [{ pokemonId: 25, reason }] },
+        'L’équipe du Professeur Chen'
+      )?.name
+    ).toBe('L’équipe du Professeur Chen');
   });
 });

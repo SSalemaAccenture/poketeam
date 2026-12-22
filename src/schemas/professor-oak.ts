@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { LOCALES } from '@/lib/i18n/config';
 import { POKEDEX_SIZE, PokemonSummarySchema } from '@/schemas/pokemon';
 import { MAX_TEAM_SIZE } from '@/schemas/team';
 
@@ -14,7 +15,7 @@ const ChatMessageSchema = z.object({
   content: z.string().trim().min(1).max(2000),
 });
 
-/** Body of `POST /api/professor-oak`: the conversation so far and the current team. */
+/** Body of `POST /api/professor-oak`: the conversation so far, the current team and the language to answer in. */
 export const OakRequestSchema = z.object({
   messages: z
     .array(ChatMessageSchema)
@@ -44,6 +45,7 @@ export const OakRequestSchema = z.object({
       (ids) => new Set(ids).size === ids.length,
       'A Pokémon can only appear once'
     ),
+  locale: z.enum(LOCALES),
 });
 
 /**

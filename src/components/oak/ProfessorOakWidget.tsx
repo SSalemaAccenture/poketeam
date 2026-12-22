@@ -57,7 +57,7 @@ export function ProfessorOakWidget() {
 
   const user = useAuthStore((state) => state.user);
   const members = useTeamStore((state) => state.members);
-  const teamIds = members.map((member) => member.id);
+  const context = { teamIds: members.map((member) => member.id), locale };
 
   useEffect(() => {
     if (isOpen) {
@@ -135,9 +135,9 @@ export function ProfessorOakWidget() {
                     ? translateError(error, t, locale, t.oak.error)
                     : null
                 }
-                onRetry={() => void retry(teamIds)}
+                onRetry={() => void retry(context)}
                 quickPrompts={quickPrompts}
-                onQuickPrompt={(prompt) => void send(prompt, teamIds)}
+                onQuickPrompt={(prompt) => void send(prompt, context)}
               />
             ) : (
               <div className="space-y-4">
@@ -161,7 +161,7 @@ export function ProfessorOakWidget() {
           {user ? (
             <footer className="border-border space-y-2 border-t px-4 py-3">
               <OakComposer
-                onSend={(message) => void send(message, teamIds)}
+                onSend={(message) => void send(message, context)}
                 disabled={status === 'loading'}
                 inputRef={inputRef}
               />

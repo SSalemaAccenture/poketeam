@@ -357,7 +357,8 @@
       "load": "Charger dans le créateur d’équipe",
       "loaded": "Chargée dans votre équipe"
     },
-    "error": "Le Professeur Chen n’a pas pu répondre."
+    "error": "Le Professeur Chen n’a pas pu répondre.",
+    "defaultTeamName": "L’équipe du Professeur Chen"
   },
   "errors": {
     "invalidFields": "Certains champs sont invalides.",

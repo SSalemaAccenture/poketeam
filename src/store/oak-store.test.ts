@@ -25,23 +25,29 @@ function oakEntry(
 
 describe('toChatHistory', () => {
   it("writes Oak's proposals out so he remembers them", () => {
-    const history = toChatHistory([
-      { id: 1, role: 'user', content: 'Build me a team' },
-      oakEntry({
-        swaps: [{ replace: bulbasaur, with: charmander, reason: 'Fire power' }],
-        newTeam: {
-          name: 'Starters',
-          members: [{ pokemon: bulbasaur, reason: 'Grass' }],
-        },
-      }),
-    ]);
+    const history = toChatHistory(
+      [
+        { id: 1, role: 'user', content: 'Build me a team' },
+        oakEntry({
+          swaps: [
+            { replace: bulbasaur, with: charmander, reason: 'Fire power' },
+          ],
+          newTeam: {
+            name: 'Starters',
+            members: [{ pokemon: bulbasaur, reason: 'Grass' }],
+          },
+        }),
+      ],
+      'fr'
+    );
 
+    // Names in the language of the conversation.
     expect(history).toEqual([
       { role: 'user', content: 'Build me a team' },
       {
         role: 'assistant',
         content:
-          'Here you go!\n[Suggested: replace Bulbasaur with Charmander]\n[Proposed team "Starters": Bulbasaur]',
+          'Here you go!\n[Suggested: replace Bulbizarre with Salamèche]\n[Proposed team "Starters": Bulbizarre]',
       },
     ]);
   });
@@ -53,7 +59,7 @@ describe('toChatHistory', () => {
         : oakEntry({ id: index, content: `Answer ${index}` })
     );
 
-    const history = toChatHistory(entries);
+    const history = toChatHistory(entries, 'en');
 
     expect(history.length).toBeLessThanOrEqual(12);
     expect(history[0].role).toBe('user');
@@ -81,11 +87,14 @@ describe('useOakStore', () => {
       remainingRequests: 19,
     });
 
-    await useOakStore.getState().send('  Hi Professor!  ', [1, 4]);
+    await useOakStore
+      .getState()
+      .send('  Hi Professor!  ', { teamIds: [1, 4], locale: 'fr' });
 
     expect(sendToProfessorOak).toHaveBeenCalledWith({
       messages: [{ role: 'user', content: 'Hi Professor!' }],
       teamIds: [1, 4],
+      locale: 'fr',
     });
     expect(useOakStore.getState()).toMatchObject({
       status: 'idle',
@@ -108,13 +117,13 @@ describe('useOakStore', () => {
         remainingRequests: 18,
       });
 
-    await useOakStore.getState().send('Hi', []);
+    await useOakStore.getState().send('Hi', { teamIds: [], locale: 'en' });
     expect(useOakStore.getState()).toMatchObject({
       status: 'error',
       error: quotaError,
     });
 
-    await useOakStore.getState().retry([]);
+    await useOakStore.getState().retry({ teamIds: [], locale: 'en' });
 
     expect(sendToProfessorOak).toHaveBeenCalledTimes(2);
     expect(

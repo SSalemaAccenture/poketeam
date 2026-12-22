@@ -39,13 +39,22 @@ describe('Professor Oak', () => {
   });
 
   it('gives Claude the current team and our type analysis', () => {
-    const prompt = buildSystemPrompt(team);
+    const prompt = buildSystemPrompt(team, 'en');
 
     expect(prompt).toContain('You are Professor Oak');
+    expect(prompt).toContain('Always answer in English.');
     expect(prompt).toContain('"name": "Charizard"');
     expect(prompt).toContain('"emptySlots": 4');
     // Both members are Flying: Electric and Rock hit them super-effectively.
     expect(prompt).toContain('"attackingType": "electric"');
+  });
+
+  it('asks for French answers with the official French names', () => {
+    const prompt = buildSystemPrompt(team, 'fr');
+
+    expect(prompt).toContain('Always answer in French');
+    expect(prompt).toContain('le Professeur Chen');
+    expect(prompt).toContain('"name": "Dracaufeu"');
   });
 
   it('sends the conversation and asks for a structured answer', async () => {
@@ -56,7 +65,9 @@ describe('Professor Oak', () => {
     });
     const messages = [{ role: 'user' as const, content: 'Hi Professor!' }];
 
-    await expect(askProfessorOak(messages, team)).resolves.toEqual(answer);
+    await expect(askProfessorOak(messages, team, 'en')).resolves.toEqual(
+      answer
+    );
 
     const request = parseMock.mock.calls[0][0];
     expect(request.model).toBe('test-model');
@@ -72,7 +83,7 @@ describe('Professor Oak', () => {
     });
 
     await expect(
-      askProfessorOak([{ role: 'user', content: 'Hi' }], team)
+      askProfessorOak([{ role: 'user', content: 'Hi' }], team, 'en')
     ).rejects.toThrow('max_tokens');
   });
 });
