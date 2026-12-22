@@ -1,6 +1,8 @@
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 
+import { localizePath } from '@/lib/i18n/paths';
+import { getLocale } from '@/lib/i18n/server';
 import { formatPokedexNumber, formatPokemonName } from '@/lib/pokemon';
 import type { PokemonSummary } from '@/schemas/pokemon';
 
@@ -13,11 +15,19 @@ const LINK_CLASSES =
   'group flex items-center gap-3 rounded-2xl bg-card px-4 py-3 shadow-sm ring-1 ring-border transition hover:ring-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 
 /** Links to the previous and next Pokémon in the Pokédex. */
-export function PokemonNavigation({ previous, next }: PokemonNavigationProps) {
+export async function PokemonNavigation({
+  previous,
+  next,
+}: PokemonNavigationProps) {
+  const locale = await getLocale();
+
   return (
     <nav aria-label="Pokédex navigation" className="flex justify-between gap-4">
       {previous ? (
-        <Link href={`/pokemon/${previous.id}`} className={LINK_CLASSES}>
+        <Link
+          href={localizePath(locale, `/pokemon/${previous.id}`)}
+          className={LINK_CLASSES}
+        >
           <ArrowLeft
             aria-hidden="true"
             className="size-5 transition group-hover:-translate-x-1"
@@ -36,7 +46,7 @@ export function PokemonNavigation({ previous, next }: PokemonNavigationProps) {
       )}
       {next ? (
         <Link
-          href={`/pokemon/${next.id}`}
+          href={localizePath(locale, `/pokemon/${next.id}`)}
           className={`${LINK_CLASSES} text-right`}
         >
           <span>

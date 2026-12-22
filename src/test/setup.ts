@@ -23,7 +23,7 @@ vi.mock('next/image', () => ({
     createElement('img', { alt, src }),
 }));
 
-// The App Router is not mounted in tests.
+// The App Router is not mounted in tests: pages are rendered in English.
 vi.mock('next/navigation', () => ({
   useRouter: () => ({
     push: vi.fn(),
@@ -31,7 +31,8 @@ vi.mock('next/navigation', () => ({
     refresh: vi.fn(),
     back: vi.fn(),
   }),
-  usePathname: () => '/',
+  usePathname: () => '/en',
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 afterEach(() => {

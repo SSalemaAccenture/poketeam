@@ -1,9 +1,14 @@
 import { type NextRequest, NextResponse } from 'next/server';
 
+import { type Locale, LOCALE_COOKIE } from '@/lib/i18n/config';
+import { getPreferredLocale } from '@/lib/i18n/negotiate';
+import { getPathLocale, localizePath, stripLocale } from '@/lib/i18n/paths';
 import { SESSION_COOKIE, verifySessionToken } from '@/lib/server/session-token';
 
 const AUTH_PAGES = ['/login', '/signup'];
+const PROTECTED_PAGES = ['/pokemon', '/team', '/teams'];
 const SAFE_METHODS = ['GET', 'HEAD', 'OPTIONS'];
+const ONE_YEAR_IN_SECONDS = 60 * 60 * 24 * 365;
 
 /**
  * CSRF protection: a request that changes data must come from this site.
@@ -26,8 +31,45 @@ function isCrossSiteRequest(request: NextRequest): boolean {
   }
 }
 
+/** Checks the session on the pages that depend on it. `path` has no language prefix. */
+async function guardPage(
+  request: NextRequest,
+  locale: Locale,
+  path: string
+): Promise<NextResponse> {
+  const isAuthPage = AUTH_PAGES.includes(path);
+  const isProtected = PROTECTED_PAGES.some(
+    (page) => path === page || path.startsWith(`${page}/`)
+  );
+  if (!isAuthPage && !isProtected) {
+    return NextResponse.next();
+  }
+
+  const session = await verifySessionToken(
+    request.cookies.get(SESSION_COOKIE)?.value
+  );
+
+  if (isAuthPage) {
+    // Logged-in users have nothing to do on the login and signup pages.
+    return session
+      ? NextResponse.redirect(
+          new URL(localizePath(locale, '/team'), request.url)
+        )
+      : NextResponse.next();
+  }
+
+  if (!session) {
+    const loginUrl = new URL(localizePath(locale, '/login'), request.url);
+    // Without the language: the login page sends the user back in its own language.
+    loginUrl.searchParams.set('next', path);
+    return NextResponse.redirect(loginUrl);
+  }
+
+  return NextResponse.next();
+}
+
 /**
- * Runs before the matched routes. For pages it is only a fast first check:
+ * Runs before every page and API call. For pages it is only a fast first check:
  * API routes still verify the session themselves before touching data.
  */
 export async function proxy(request: NextRequest) {
@@ -43,34 +85,33 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  const session = await verifySessionToken(
-    request.cookies.get(SESSION_COOKIE)?.value
-  );
+  const savedLocale = request.cookies.get(LOCALE_COOKIE)?.value;
+  const locale = getPathLocale(pathname);
 
-  if (AUTH_PAGES.includes(pathname)) {
-    // Logged-in users have nothing to do on the login and signup pages.
-    return session
-      ? NextResponse.redirect(new URL('/team', request.url))
-      : NextResponse.next();
+  // Every page lives under a language: `/pokemon` → `/fr/pokemon`.
+  if (!locale) {
+    const url = request.nextUrl.clone();
+    url.pathname = localizePath(
+      getPreferredLocale(savedLocale, request.headers.get('accept-language')),
+      pathname
+    );
+    return NextResponse.redirect(url);
   }
 
-  if (!session) {
-    const loginUrl = new URL('/login', request.url);
-    loginUrl.searchParams.set('next', pathname);
-    return NextResponse.redirect(loginUrl);
+  const response = await guardPage(request, locale, stripLocale(pathname));
+
+  if (savedLocale !== locale) {
+    response.cookies.set(LOCALE_COOKIE, locale, {
+      path: '/',
+      maxAge: ONE_YEAR_IN_SECONDS,
+      sameSite: 'lax',
+    });
   }
 
-  return NextResponse.next();
+  return response;
 }
 
 export const config = {
-  // Every matched page except /login and /signup requires a session.
-  matcher: [
-    '/api/:path*',
-    '/pokemon/:path*',
-    '/team',
-    '/teams/:path*',
-    '/login',
-    '/signup',
-  ],
+  // Everything except Next.js internals and files such as /favicon.ico or /images/*.png.
+  matcher: ['/((?!_next/|.*\\..*).*)'],
 };

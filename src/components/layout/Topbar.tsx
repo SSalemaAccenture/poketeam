@@ -3,8 +3,11 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
+import { useI18n } from '@/components/i18n/I18nProvider';
+import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher';
 import { UserMenu } from '@/components/layout/UserMenu';
 import { PokeballIcon } from '@/components/ui/PokeballIcon';
+import { stripLocale } from '@/lib/i18n/paths';
 import { cn } from '@/lib/utils';
 import { MAX_TEAM_SIZE, useTeamStore } from '@/store/team-store';
 
@@ -36,7 +39,8 @@ function TeamCounter() {
 
 /** Main navigation bar, highlighting the page currently visited. */
 export function Topbar() {
-  const pathname = usePathname();
+  const pathname = stripLocale(usePathname());
+  const { localePath } = useI18n();
 
   return (
     <header className="bg-primary text-primary-foreground shadow-md">
@@ -45,7 +49,7 @@ export function Topbar() {
         className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6"
       >
         <Link
-          href="/"
+          href={localePath('/')}
           className="font-heading flex items-center gap-2 rounded-full text-xl font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
         >
           <PokeballIcon className="text-zinc-900" />
@@ -63,7 +67,7 @@ export function Topbar() {
                   className={link.href === '/' ? 'max-sm:hidden' : undefined}
                 >
                   <Link
-                    href={link.href}
+                    href={localePath(link.href)}
                     aria-current={isActive ? 'page' : undefined}
                     className={cn(
                       'inline-flex items-center rounded-full px-2.5 py-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:px-3',
@@ -80,6 +84,7 @@ export function Topbar() {
             })}
           </ul>
           <span aria-hidden="true" className="h-6 w-px bg-white/25" />
+          <LanguageSwitcher />
           <UserMenu />
         </div>
       </nav>

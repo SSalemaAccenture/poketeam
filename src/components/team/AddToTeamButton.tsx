@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { useShallow } from 'zustand/react/shallow';
 
+import { useI18n } from '@/components/i18n/I18nProvider';
 import { Button } from '@/components/ui/button';
 import { formatPokemonName } from '@/lib/pokemon';
 import { cn } from '@/lib/utils';
@@ -22,6 +23,7 @@ export function AddToTeamButton({
   variant = 'default',
 }: AddToTeamButtonProps) {
   const router = useRouter();
+  const { localePath } = useI18n();
   const { hasHydrated, isInTeam, addMember, removeMember } = useTeamStore(
     useShallow((state) => ({
       hasHydrated: state.hasHydrated,
@@ -45,7 +47,10 @@ export function AddToTeamButton({
 
     if (result === 'added') {
       toast.success(`${name} joined your team!`, {
-        action: { label: 'View team', onClick: () => router.push('/team') },
+        action: {
+          label: 'View team',
+          onClick: () => router.push(localePath('/team')),
+        },
       });
     } else if (result === 'team-full') {
       toast.error(`Your team is full (${MAX_TEAM_SIZE}/${MAX_TEAM_SIZE})`, {

@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 
+import { useI18n } from '@/components/i18n/I18nProvider';
 import { TypeBadge } from '@/components/pokemon/TypeBadge';
 import { AddToTeamButton } from '@/components/team/AddToTeamButton';
 import { formatPokedexNumber, formatPokemonName } from '@/lib/pokemon';
@@ -15,6 +16,7 @@ interface PokemonCardProps {
 }
 
 export function PokemonCard({ pokemon, eager = false }: PokemonCardProps) {
+  const { localePath } = useI18n();
   const name = formatPokemonName(pokemon.name);
 
   return (
@@ -51,7 +53,7 @@ export function PokemonCard({ pokemon, eager = false }: PokemonCardProps) {
       <div className="flex flex-1 flex-col gap-2 p-4">
         <h2 className="text-lg leading-tight font-semibold">
           <Link
-            href={`/pokemon/${pokemon.id}`}
+            href={localePath(`/pokemon/${pokemon.id}`)}
             className="outline-none after:absolute after:inset-0"
           >
             {name}

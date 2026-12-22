@@ -2,6 +2,7 @@ import { X } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 
+import { useI18n } from '@/components/i18n/I18nProvider';
 import { TypeBadge } from '@/components/pokemon/TypeBadge';
 import { formatPokedexNumber, formatPokemonName } from '@/lib/pokemon';
 import { TYPE_STYLES } from '@/lib/type-styles';
@@ -14,6 +15,7 @@ interface TeamMemberCardProps {
 }
 
 export function TeamMemberCard({ pokemon, onRemove }: TeamMemberCardProps) {
+  const { localePath } = useI18n();
   const name = formatPokemonName(pokemon.name);
 
   return (
@@ -41,7 +43,7 @@ export function TeamMemberCard({ pokemon, onRemove }: TeamMemberCardProps) {
         </p>
         <h3 className="leading-tight font-semibold">
           <Link
-            href={`/pokemon/${pokemon.id}`}
+            href={localePath(`/pokemon/${pokemon.id}`)}
             className="hover:text-primary hover:underline"
           >
             {name}

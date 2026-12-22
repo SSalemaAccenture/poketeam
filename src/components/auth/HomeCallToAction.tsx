@@ -3,6 +3,7 @@
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 
+import { useI18n } from '@/components/i18n/I18nProvider';
 import { buttonVariants } from '@/components/ui/button';
 import { useAuthStore } from '@/store/auth-store';
 
@@ -13,6 +14,7 @@ const PRIMARY_CLASSES = 'h-12 px-6 text-base';
  * visitors get a single sign-up button instead.
  */
 export function HomeCallToAction() {
+  const { localePath } = useI18n();
   const status = useAuthStore((state) => state.status);
 
   if (status === 'loading') {
@@ -27,7 +29,7 @@ export function HomeCallToAction() {
   if (status === 'anonymous') {
     return (
       <Link
-        href="/signup"
+        href={localePath('/signup')}
         className={buttonVariants({ size: 'lg', className: PRIMARY_CLASSES })}
       >
         Create an account and build your team
@@ -39,14 +41,14 @@ export function HomeCallToAction() {
   return (
     <div className="flex flex-wrap gap-3">
       <Link
-        href="/pokemon"
+        href={localePath('/pokemon')}
         className={buttonVariants({ size: 'lg', className: PRIMARY_CLASSES })}
       >
         Explore the Pokédex
         <ArrowRight data-icon="inline-end" />
       </Link>
       <Link
-        href="/team"
+        href={localePath('/team')}
         className={buttonVariants({
           size: 'lg',
           variant: 'outline',

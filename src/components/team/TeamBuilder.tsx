@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { toast } from 'sonner';
 import { useShallow } from 'zustand/react/shallow';
 
+import { useI18n } from '@/components/i18n/I18nProvider';
 import { AskOakButton } from '@/components/oak/AskOakButton';
 import { SaveTeamPanel } from '@/components/team/SaveTeamPanel';
 import { TeamAnalysisPanel } from '@/components/team/TeamAnalysisPanel';
@@ -18,9 +19,11 @@ import { MAX_TEAM_SIZE, useTeamStore } from '@/store/team-store';
 const SLOTS_GRID = 'grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6';
 
 function EmptySlot() {
+  const { localePath } = useI18n();
+
   return (
     <Link
-      href="/pokemon"
+      href={localePath('/pokemon')}
       className="border-border text-muted-foreground hover:border-primary hover:text-primary focus-visible:outline-ring flex h-full min-h-48 flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed text-sm transition focus-visible:outline-2 focus-visible:outline-offset-2"
     >
       <Plus aria-hidden="true" className="size-6" />
@@ -34,6 +37,7 @@ export function TeamBuilder({
 }: {
   coachEnabled?: boolean;
 }) {
+  const { localePath } = useI18n();
   const {
     hasHydrated,
     members,
@@ -74,7 +78,10 @@ export function TeamBuilder({
         title="Your team is empty"
         description="Browse the Pokédex and add up to six Pokémon to start building your team."
       >
-        <Link href="/pokemon" className={buttonVariants({ size: 'lg' })}>
+        <Link
+          href={localePath('/pokemon')}
+          className={buttonVariants({ size: 'lg' })}
+        >
           Explore the Pokédex
         </Link>
       </EmptyState>

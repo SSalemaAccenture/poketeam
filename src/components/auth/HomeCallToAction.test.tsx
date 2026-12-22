@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen } from '@/test/render';
 import { describe, expect, it } from 'vitest';
 
 import { HomeCallToAction } from '@/components/auth/HomeCallToAction';
@@ -15,7 +15,7 @@ describe('HomeCallToAction', () => {
       screen.getByRole('link', {
         name: 'Create an account and build your team',
       })
-    ).toHaveAttribute('href', '/signup');
+    ).toHaveAttribute('href', '/en/signup');
   });
 
   it('links logged-in users to the Pokédex and the team builder', () => {
@@ -28,10 +28,10 @@ describe('HomeCallToAction', () => {
 
     expect(
       screen.getByRole('link', { name: 'Explore the Pokédex' })
-    ).toHaveAttribute('href', '/pokemon');
+    ).toHaveAttribute('href', '/en/pokemon');
     expect(screen.getByRole('link', { name: 'Build a team' })).toHaveAttribute(
       'href',
-      '/team'
+      '/en/team'
     );
   });
 });

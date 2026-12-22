@@ -6,10 +6,12 @@ import { usePathname } from 'next/navigation';
 import { type KeyboardEvent, useEffect, useRef } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 
+import { useI18n } from '@/components/i18n/I18nProvider';
 import { OakAvatar } from '@/components/oak/OakAvatar';
 import { OakComposer } from '@/components/oak/OakComposer';
 import { OakConversation } from '@/components/oak/OakConversation';
 import { buttonVariants } from '@/components/ui/button';
+import { stripLocale } from '@/lib/i18n/paths';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/store/auth-store';
 import { REVIEW_PROMPT, useOakStore } from '@/store/oak-store';
@@ -21,6 +23,7 @@ const ICON_BUTTON =
 /** Floating chat with Professor Oak, available on every page. */
 export function ProfessorOakWidget() {
   const pathname = usePathname();
+  const { localePath } = useI18n();
   const launcherRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -140,7 +143,7 @@ export function ProfessorOakWidget() {
                   </p>
                 </div>
                 <Link
-                  href={`/login?next=${encodeURIComponent(pathname)}`}
+                  href={`${localePath('/login')}?next=${encodeURIComponent(stripLocale(pathname))}`}
                   onClick={close}
                   className={cn(buttonVariants(), 'ml-10.5')}
                 >

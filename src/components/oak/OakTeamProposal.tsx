@@ -4,6 +4,7 @@ import { Check, Download } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 
+import { useI18n } from '@/components/i18n/I18nProvider';
 import { PokemonAvatar } from '@/components/pokemon/PokemonAvatar';
 import { Button } from '@/components/ui/button';
 import { formatPokemonName } from '@/lib/pokemon';
@@ -23,6 +24,7 @@ export function OakTeamProposal({
   onLoaded,
 }: OakTeamProposalProps) {
   const router = useRouter();
+  const { localePath } = useI18n();
   const setTeam = useTeamStore((state) => state.setTeam);
   const setSource = useTeamStore((state) => state.setSource);
 
@@ -35,7 +37,10 @@ export function OakTeamProposal({
     onLoaded();
 
     toast.success(`“${team.name}” is now in your team builder.`, {
-      action: { label: 'View team', onClick: () => router.push('/team') },
+      action: {
+        label: 'View team',
+        onClick: () => router.push(localePath('/team')),
+      },
       cancel: {
         label: 'Undo',
         onClick: () => {

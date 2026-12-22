@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen } from '@/test/render';
 import { describe, expect, it } from 'vitest';
 
 import { PokemonCard } from '@/components/pokemon/PokemonCard';
@@ -14,7 +14,7 @@ describe('PokemonCard', () => {
     expect(screen.getByText('#001')).toBeVisible();
     expect(screen.getByRole('link', { name: 'Bulbasaur' })).toHaveAttribute(
       'href',
-      '/pokemon/1'
+      '/en/pokemon/1'
     );
     expect(
       screen.getByRole('img', { name: 'Official artwork of Bulbasaur' })

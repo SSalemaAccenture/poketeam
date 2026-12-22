@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@/test/render';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SaveTeamPanel } from '@/components/team/SaveTeamPanel';
@@ -49,7 +49,7 @@ describe('SaveTeamPanel', () => {
 
     expect(
       screen.getByRole('link', { name: 'Log in to save' })
-    ).toHaveAttribute('href', '/login?next=/team');
+    ).toHaveAttribute('href', '/en/login?next=/team');
   });
 
   it('saves the current Pokémon and links the draft to the saved team', async () => {

@@ -6,6 +6,8 @@ import { usePathname, useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { useShallow } from 'zustand/react/shallow';
 
+import { useI18n } from '@/components/i18n/I18nProvider';
+import { stripLocale } from '@/lib/i18n/paths';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/store/auth-store';
 import { useOakStore } from '@/store/oak-store';
@@ -18,6 +20,7 @@ const PILL_CLASSES =
 export function UserMenu() {
   const router = useRouter();
   const pathname = usePathname();
+  const { localePath } = useI18n();
   const { user, status, logout } = useAuthStore(
     useShallow((state) => ({
       user: state.user,
@@ -35,7 +38,7 @@ export function UserMenu() {
       useOakStore.getState().reset();
       useOakStore.getState().close();
       toast('You are logged out. See you soon!');
-      router.push('/');
+      router.push(localePath('/'));
       router.refresh();
     } catch {
       toast.error('Logging out failed. Please try again.');
@@ -54,7 +57,7 @@ export function UserMenu() {
   if (!user) {
     return (
       <Link
-        href="/login"
+        href={localePath('/login')}
         className={`${PILL_CLASSES} bg-white/15 text-white hover:bg-white/25`}
       >
         Log in
@@ -62,7 +65,7 @@ export function UserMenu() {
     );
   }
 
-  const isMyTeamsActive = pathname === '/teams';
+  const isMyTeamsActive = stripLocale(pathname) === '/teams';
 
   return (
     <div className="flex items-center gap-1">
@@ -70,7 +73,7 @@ export function UserMenu() {
         Hi, <strong className="text-white">{user.username}</strong>
       </span>
       <Link
-        href="/teams"
+        href={localePath('/teams')}
         aria-current={isMyTeamsActive ? 'page' : undefined}
         title="My teams"
         className={cn(

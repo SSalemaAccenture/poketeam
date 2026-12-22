@@ -9,6 +9,8 @@ import { PokemonStats } from '@/components/pokemon/PokemonStats';
 import { TypeBadge } from '@/components/pokemon/TypeBadge';
 import { AddToTeamButton } from '@/components/team/AddToTeamButton';
 import { getPokemon, getPokemonSpecies } from '@/lib/api/pokemon';
+import { localizePath } from '@/lib/i18n/paths';
+import { getLocale } from '@/lib/i18n/server';
 import {
   formatPokedexNumber,
   formatPokemonName,
@@ -26,7 +28,7 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata(
-  props: PageProps<'/pokemon/[id]'>
+  props: PageProps<'/[lang]/pokemon/[id]'>
 ): Promise<Metadata> {
   const { id } = await props.params;
   const parsedId = PokemonIdSchema.safeParse(id);
@@ -38,7 +40,7 @@ export async function generateMetadata(
 }
 
 export default async function PokemonDetailsPage(
-  props: PageProps<'/pokemon/[id]'>
+  props: PageProps<'/[lang]/pokemon/[id]'>
 ) {
   const { id: rawId } = await props.params;
 
@@ -60,12 +62,13 @@ export default async function PokemonDetailsPage(
     notFound();
   }
 
+  const locale = await getLocale();
   const name = formatPokemonName(pokemon.name);
 
   return (
     <div className="space-y-8">
       <Link
-        href="/pokemon"
+        href={localizePath(locale, '/pokemon')}
         className="text-muted-foreground hover:text-foreground focus-visible:outline-ring inline-flex items-center gap-2 rounded-full text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4"
       >
         <ArrowLeft aria-hidden="true" className="size-4" />

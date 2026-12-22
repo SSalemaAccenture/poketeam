@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@/test/render';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { TeamBuilder } from '@/components/team/TeamBuilder';
@@ -22,7 +22,7 @@ describe('TeamBuilder', () => {
     ).toBeVisible();
     expect(
       screen.getByRole('link', { name: 'Explore the Pokédex' })
-    ).toHaveAttribute('href', '/pokemon');
+    ).toHaveAttribute('href', '/en/pokemon');
   });
 
   it('shows the members, the empty slots and the type analysis', () => {

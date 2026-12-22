@@ -7,6 +7,7 @@ import { type FormEvent, useState } from 'react';
 import { toast } from 'sonner';
 import { useShallow } from 'zustand/react/shallow';
 
+import { useI18n } from '@/components/i18n/I18nProvider';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { FormField } from '@/components/ui/FormField';
 import { ApiError } from '@/lib/api/client';
@@ -30,6 +31,7 @@ function getErrorMessage(error: unknown): string {
 /** Saves the current team to the user's account, or updates the saved team it came from. */
 export function SaveTeamPanel() {
   const router = useRouter();
+  const { localePath } = useI18n();
   const { user, authStatus } = useAuthStore(
     useShallow((state) => ({ user: state.user, authStatus: state.status }))
   );
@@ -64,11 +66,14 @@ export function SaveTeamPanel() {
           Log in to save it to your account and find it again on any device.
         </p>
         <div className="flex flex-wrap gap-3">
-          <Link href="/login?next=/team" className={buttonVariants()}>
+          <Link
+            href={`${localePath('/login')}?next=/team`}
+            className={buttonVariants()}
+          >
             Log in to save
           </Link>
           <Link
-            href="/signup?next=/team"
+            href={`${localePath('/signup')}?next=/team`}
             className={buttonVariants({ variant: 'outline' })}
           >
             Create an account
@@ -103,7 +108,10 @@ export function SaveTeamPanel() {
       toast.success(
         mode === 'update' ? `“${team.name}” updated` : `“${team.name}” saved`,
         {
-          action: { label: 'My teams', onClick: () => router.push('/teams') },
+          action: {
+            label: 'My teams',
+            onClick: () => router.push(localePath('/teams')),
+          },
         }
       );
     } catch (saveError) {

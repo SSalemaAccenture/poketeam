@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@/test/render';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ProfessorOakWidget } from '@/components/oak/ProfessorOakWidget';
@@ -58,7 +58,7 @@ describe('ProfessorOakWidget', () => {
 
     expect(
       screen.getByRole('link', { name: 'Log in to chat' })
-    ).toHaveAttribute('href', '/login?next=%2F');
+    ).toHaveAttribute('href', '/en/login?next=%2F');
     expect(
       screen.queryByLabelText('Message Professor Oak')
     ).not.toBeInTheDocument();

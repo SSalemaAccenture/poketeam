@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { useShallow } from 'zustand/react/shallow';
 
+import { useI18n } from '@/components/i18n/I18nProvider';
 import { SavedTeamCard } from '@/components/team/SavedTeamCard';
 import { buttonVariants } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -18,6 +19,7 @@ const GRID_CLASSES = 'grid gap-4 md:grid-cols-2 lg:grid-cols-3';
 
 export function SavedTeamsList() {
   const router = useRouter();
+  const { localePath } = useI18n();
   const { teams, status, error, reload, rename, remove } = useSavedTeams();
   const { loadTeam, source, setSource } = useTeamStore(
     useShallow((state) => ({
@@ -58,7 +60,10 @@ export function SavedTeamsList() {
         title="No saved teams yet"
         description="Build a team of up to six Pokémon, give it a name and save it: it will show up here."
       >
-        <Link href="/team" className={buttonVariants({ size: 'lg' })}>
+        <Link
+          href={localePath('/team')}
+          className={buttonVariants({ size: 'lg' })}
+        >
           Build a team
         </Link>
       </EmptyState>
@@ -68,7 +73,7 @@ export function SavedTeamsList() {
   function handleLoad(team: SavedTeam) {
     loadTeam({ id: team.id, name: team.name, pokemon: team.pokemon });
     toast.success(`“${team.name}” is now in the team builder.`);
-    router.push('/team');
+    router.push(localePath('/team'));
   }
 
   async function handleRename(
