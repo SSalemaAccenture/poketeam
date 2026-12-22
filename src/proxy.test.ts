@@ -1,8 +1,12 @@
 // @vitest-environment node
+import {
+  getRedirectUrl,
+  unstable_doesMiddlewareMatch,
+} from 'next/experimental/testing/server';
 import { NextRequest } from 'next/server';
 import { describe, expect, it } from 'vitest';
 
-import { proxy } from '@/proxy';
+import { config, proxy } from '@/proxy';
 
 function apiRequest(method: string, headers: Record<string, string>) {
   return new NextRequest('http://localhost:3000/api/teams', {
@@ -39,5 +43,26 @@ describe('proxy CSRF protection', () => {
     );
 
     expect(response.status).toBe(200);
+  });
+});
+
+describe('proxy protected pages', () => {
+  it.each(['/pokemon', '/pokemon/25', '/team', '/teams'])(
+    'sends visitors from %s to the login page',
+    async (path) => {
+      expect(unstable_doesMiddlewareMatch({ config, url: path })).toBe(true);
+
+      const response = await proxy(
+        new NextRequest(`http://localhost:3000${path}`)
+      );
+
+      expect(getRedirectUrl(response)).toBe(
+        `http://localhost:3000/login?next=${encodeURIComponent(path)}`
+      );
+    }
+  );
+
+  it('leaves the home page public', () => {
+    expect(unstable_doesMiddlewareMatch({ config, url: '/' })).toBe(false);
   });
 });

@@ -21,14 +21,14 @@ Built for the Accenture React Academy, starting from the course's Next.js templa
 | Route           | Description                                          | Access    |
 | --------------- | ---------------------------------------------------- | --------- |
 | `/`             | Home: what the app does and how it works             | Public    |
-| `/pokemon`      | Pokédex with search, type filter and sorting         | Public    |
-| `/pokemon/[id]` | Pokémon details (pre-rendered for #1 to #151)        | Public    |
-| `/team`         | Team builder, type analysis, rating and save form    | Public \* |
+| `/pokemon`      | Pokédex with search, type filter and sorting         | Logged in |
+| `/pokemon/[id]` | Pokémon details (pre-rendered for #1 to #151)        | Logged in |
+| `/team`         | Team builder, type analysis, rating and save form    | Logged in |
 | `/teams`        | Saved teams with their rating (load, rename, delete) | Logged in |
 | `/login`        | Log in                                               | Visitors  |
 | `/signup`       | Create an account                                    | Visitors  |
 
-\* Saving a team and chatting with Professor Oak require an account.
+`src/proxy.ts` sends visitors from a "Logged in" page to `/login?next=<page>`, and brings them back to that page after logging in. Chatting with Professor Oak also requires an account.
 
 ## Data sources
 
@@ -141,7 +141,7 @@ Browser ─► lib/api/*.ts ─► proxy.ts (same-origin check) ─► /api/* Ro
 - **Server Components for PokéAPI data.** The Pokédex and the 151 details pages are rendered on the server and pre-rendered at build time. Responses are cached (`force-cache`) because Pokémon data never changes, so pages load instantly and PokéAPI is called only once.
 - **Zod everywhere data comes from outside.** PokéAPI responses, our API's requests and responses, data restored from `localStorage` and Claude's answers are all validated. Zod also reshapes PokéAPI data (snake_case, units) into a small app model, and TypeScript types are inferred from the schemas.
 - **A REST API instead of Server Actions.** Route Handlers in `app/api` follow the familiar Express-style model (`GET`, `POST`, `PATCH`, `DELETE`) and share one error format: `{ error, fieldErrors? }`.
-- **Draft team vs saved teams.** The team being built lives in Zustand and works without an account. Saved teams live in MongoDB. Loading a saved team copies it into the builder, which then offers "Update team" or "Save as new".
+- **Draft team vs saved teams.** The team being built lives in Zustand (and `localStorage`) until it is saved, and is emptied on log out. Saved teams live in MongoDB. Loading a saved team copies it into the builder, which then offers "Update team" or "Save as new".
 - **Only Pokédex numbers are stored.** The database keeps `pokemonIds`. The API resolves names, types and artwork from PokéAPI, so the browser can never inject fake Pokémon data.
 - **JWT sessions that can be revoked.** After login, the server signs a JWT (HS256, 7 days) and stores it in an `httpOnly`, `SameSite=lax` cookie that browser JavaScript cannot read. The token also carries the user's session version: logging out increments it in the database, so every token issued before (even a copied one) stops working.
 - **Team rating from the type analysis.** The score reuses the same pure functions as the analysis (`lib/type-chart.ts`, `lib/team-score.ts`), so it needs no extra API call and is easy to unit test.

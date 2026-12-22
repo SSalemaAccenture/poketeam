@@ -64,5 +64,13 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/api/:path*', '/teams/:path*', '/login', '/signup'],
+  // Every matched page except /login and /signup requires a session.
+  matcher: [
+    '/api/:path*',
+    '/pokemon/:path*',
+    '/team',
+    '/teams/:path*',
+    '/login',
+    '/signup',
+  ],
 };
