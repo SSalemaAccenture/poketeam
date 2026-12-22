@@ -73,6 +73,7 @@ describe('POST /api/auth/login', () => {
 
       expect(response.status).toBe(401);
       expect(await response.json()).toEqual({
+        code: 'invalidCredentials',
         error: 'Invalid username or password',
       });
     }
@@ -93,6 +94,7 @@ describe('POST /api/auth/login', () => {
 
     expect(response.status).toBe(429);
     expect(response.headers.get('Retry-After')).toBe('600');
+    expect(await response.json()).toMatchObject({ code: 'tooManyAttempts' });
     expect(findUserByUsername).not.toHaveBeenCalled();
   });
 
@@ -124,7 +126,8 @@ describe('POST /api/auth/login', () => {
 
     expect(response.status).toBe(500);
     expect(await response.json()).toEqual({
-      error: 'Something went wrong. Please try again.',
+      code: 'serverError',
+      error: 'Something went wrong',
     });
   });
 });

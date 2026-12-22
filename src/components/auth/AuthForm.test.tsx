@@ -1,10 +1,10 @@
-import { fireEvent, render, screen, waitFor } from '@/test/render';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AuthForm } from '@/components/auth/AuthForm';
 import { login, signup } from '@/lib/api/auth';
 import { ApiError } from '@/lib/api/client';
 import { useAuthStore } from '@/store/auth-store';
+import { fireEvent, render, screen, waitFor } from '@/test/render';
 
 vi.mock('@/lib/api/auth', () => ({ login: vi.fn(), signup: vi.fn() }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn() } }));
@@ -41,6 +41,19 @@ describe('AuthForm', () => {
     expect(signup).not.toHaveBeenCalled();
   });
 
+  it('shows the validation errors in French', async () => {
+    render(<AuthForm mode="signup" redirectTo="/fr/team" />, { locale: 'fr' });
+
+    fillField('Nom d’utilisateur', 'ab');
+    fireEvent.click(screen.getByRole('button', { name: 'Créer mon compte' }));
+
+    expect(
+      await screen.findByText(
+        'Le nom d’utilisateur doit contenir au moins 3 caractères'
+      )
+    ).toBeVisible();
+  });
+
   it('logs the user in and stores them', async () => {
     vi.mocked(login).mockResolvedValue({ id: 'user-1', username: 'ash' });
     render(<AuthForm mode="login" redirectTo="/team" />);
@@ -60,7 +73,7 @@ describe('AuthForm', () => {
 
   it('displays the error returned by the API', async () => {
     vi.mocked(login).mockRejectedValue(
-      new ApiError('Invalid username or password', 401)
+      new ApiError('invalidCredentials', 'Invalid username or password', 401)
     );
     render(<AuthForm mode="login" redirectTo="/team" />);
 
@@ -69,15 +82,15 @@ describe('AuthForm', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Log in' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Invalid username or password'
+      'Invalid username or password.'
     );
     expect(screen.getByRole('button', { name: 'Log in' })).toBeEnabled();
   });
 
   it('shows a taken username next to the field', async () => {
     vi.mocked(signup).mockRejectedValue(
-      new ApiError('This username is already taken', 409, {
-        username: ['This username is already taken'],
+      new ApiError('usernameTaken', 'This username is already taken', 409, {
+        username: ['usernameTaken'],
       })
     );
     render(<AuthForm mode="signup" redirectTo="/team" />);

@@ -98,8 +98,9 @@ describe('useOakStore', () => {
   });
 
   it('keeps the message and lets the trainer retry after an error', async () => {
+    const quotaError = new Error('Professor Oak needs a break');
     vi.mocked(sendToProfessorOak)
-      .mockRejectedValueOnce(new Error('Professor Oak needs a break'))
+      .mockRejectedValueOnce(quotaError)
       .mockResolvedValueOnce({
         message: 'Back!',
         swaps: [],
@@ -110,7 +111,7 @@ describe('useOakStore', () => {
     await useOakStore.getState().send('Hi', []);
     expect(useOakStore.getState()).toMatchObject({
       status: 'error',
-      error: 'Professor Oak needs a break',
+      error: quotaError,
     });
 
     await useOakStore.getState().retry([]);

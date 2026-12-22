@@ -13,8 +13,8 @@ describe('SignupSchema', () => {
   });
 
   it.each([
-    ['ab', 'Username must be at least 3 characters'],
-    ['ash ketchum', 'Use only letters, numbers and underscores'],
+    ['ab', 'usernameTooShort'],
+    ['ash ketchum', 'usernameFormat'],
   ])('rejects the username "%s"', (username, message) => {
     const result = SignupSchema.safeParse({ username, password: 'pikachu123' });
 
@@ -33,7 +33,7 @@ describe('SignupFormSchema', () => {
 
     expect(result.error?.issues[0]).toMatchObject({
       path: ['confirmPassword'],
-      message: 'Passwords do not match',
+      message: 'passwordsMismatch',
     });
   });
 });

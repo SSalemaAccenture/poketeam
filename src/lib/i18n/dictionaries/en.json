@@ -204,7 +204,6 @@
     "saved": "“{name}” saved",
     "updated": "“{name}” updated",
     "myTeams": "My teams",
-    "sessionExpired": "Your session has expired. Please log in again.",
     "teamGone": "This team no longer exists. Save it as a new team instead."
   },
   "savedTeams": {
@@ -359,5 +358,42 @@
       "loaded": "Loaded into your team"
     },
     "error": "Professor Oak could not answer."
+  },
+  "errors": {
+    "invalidFields": "Some fields are invalid.",
+    "invalidCredentials": "Invalid username or password.",
+    "usernameTaken": "This username is already taken.",
+    "unauthenticated": "Your session has expired. Please log in again.",
+    "teamNotFound": "This team no longer exists.",
+    "tooManySavedTeams": "You can save up to {max} teams. Delete one to make room.",
+    "tooManyAttempts": {
+      "one": "Too many attempts. Please try again in {count} minute.",
+      "other": "Too many attempts. Please try again in {count} minutes."
+    },
+    "crossSite": "This request was blocked for your security. Please reload the page.",
+    "oakUnavailable": "Professor Oak is not available right now.",
+    "oakFailed": "Professor Oak could not answer right now. Please try again in a moment.",
+    "oakHourlyLimit": "Professor Oak needs a break: you can send up to {max} messages per hour.",
+    "oakDailyLimit": "Professor Oak has answered too many trainers today. Come back tomorrow!",
+    "serverError": "Something went wrong. Please try again.",
+    "network": "Network error. Check your connection and try again.",
+    "unexpectedResponse": "The server returned unexpected data."
+  },
+  "validation": {
+    "usernameRequired": "Username is required",
+    "usernameTooShort": "Username must be at least 3 characters",
+    "usernameTooLong": "Username must be at most 20 characters",
+    "usernameFormat": "Use only letters, numbers and underscores",
+    "usernameTaken": "This username is already taken",
+    "passwordRequired": "Password is required",
+    "passwordTooShort": "Password must be at least 8 characters",
+    "passwordTooLong": "Password must be at most 72 characters",
+    "passwordsMismatch": "Passwords do not match",
+    "teamNameRequired": "Give your team a name",
+    "teamNameTooLong": "Team name must be at most 40 characters",
+    "teamNeedsPokemon": "A team needs at least one Pokémon",
+    "teamTooBig": "A team has at most 6 Pokémon",
+    "duplicatePokemon": "A Pokémon can only appear once in a team",
+    "nothingToUpdate": "Nothing to update"
   }
 }

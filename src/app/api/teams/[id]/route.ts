@@ -13,8 +13,6 @@ import {
 } from '@/lib/server/teams';
 import { UpdateTeamSchema } from '@/schemas/team';
 
-const NOT_FOUND = 'Team not found';
-
 /** PATCH /api/teams/:id — renames a team and/or replaces its Pokémon. */
 export async function PATCH(
   request: Request,
@@ -22,12 +20,12 @@ export async function PATCH(
 ) {
   const session = await getSession();
   if (!session) {
-    return jsonError(401, 'You need to be logged in');
+    return jsonError(401, 'unauthenticated');
   }
 
   const teamId = parseTeamId((await ctx.params).id);
   if (!teamId) {
-    return jsonError(404, NOT_FOUND);
+    return jsonError(404, 'teamNotFound');
   }
 
   const body = UpdateTeamSchema.safeParse(await readJsonBody(request));
@@ -40,7 +38,7 @@ export async function PATCH(
     // Someone else's team answers 404 too: we don't reveal that it exists.
     return team
       ? Response.json({ team: await toSavedTeam(team) })
-      : jsonError(404, NOT_FOUND);
+      : jsonError(404, 'teamNotFound');
   } catch (error) {
     return serverError(error);
   }
@@ -53,19 +51,19 @@ export async function DELETE(
 ) {
   const session = await getSession();
   if (!session) {
-    return jsonError(401, 'You need to be logged in');
+    return jsonError(401, 'unauthenticated');
   }
 
   const teamId = parseTeamId((await ctx.params).id);
   if (!teamId) {
-    return jsonError(404, NOT_FOUND);
+    return jsonError(404, 'teamNotFound');
   }
 
   try {
     const deleted = await deleteTeam(session.userId, teamId);
     return deleted
       ? new Response(null, { status: 204 })
-      : jsonError(404, NOT_FOUND);
+      : jsonError(404, 'teamNotFound');
   } catch (error) {
     return serverError(error);
   }

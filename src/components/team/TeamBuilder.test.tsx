@@ -1,9 +1,9 @@
-import { fireEvent, render, screen } from '@/test/render';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { TeamBuilder } from '@/components/team/TeamBuilder';
 import { useTeamStore } from '@/store/team-store';
 import { pokemonSummaries } from '@/test/fixtures/pokemon';
+import { fireEvent, render, screen } from '@/test/render';
 
 vi.mock('sonner', () => ({ toast: vi.fn() }));
 

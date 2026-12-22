@@ -18,7 +18,8 @@ type Status = 'loading' | 'success' | 'error';
 export function useSavedTeams() {
   const [teams, setTeams] = useState<SavedTeam[]>([]);
   const [status, setStatus] = useState<Status>('loading');
-  const [error, setError] = useState<string | null>(null);
+  // Kept as is: the component translates it into the user's language.
+  const [error, setError] = useState<unknown>(null);
   // Incrementing this number runs the effect again, i.e. fetches the list again.
   const [requestId, setRequestId] = useState(0);
 
@@ -35,11 +36,7 @@ export function useSavedTeams() {
       },
       (loadError: unknown) => {
         if (!ignore) {
-          setError(
-            loadError instanceof Error
-              ? loadError.message
-              : 'Could not load your teams.'
-          );
+          setError(loadError);
           setStatus('error');
         }
       }

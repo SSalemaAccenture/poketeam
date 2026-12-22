@@ -1,10 +1,11 @@
-import { fireEvent, render, screen, waitFor } from '@/test/render';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SavedTeamsList } from '@/components/team/SavedTeamsList';
+import { ApiError } from '@/lib/api/client';
 import { deleteSavedTeam, fetchSavedTeams } from '@/lib/api/teams';
 import { useTeamStore } from '@/store/team-store';
 import { pokemonSummaries } from '@/test/fixtures/pokemon';
+import { fireEvent, render, screen, waitFor } from '@/test/render';
 
 vi.mock('@/lib/api/teams', () => ({
   fetchSavedTeams: vi.fn(),
@@ -57,12 +58,14 @@ describe('SavedTeamsList', () => {
 
   it('lets the user retry after an error', async () => {
     vi.mocked(fetchSavedTeams)
-      .mockRejectedValueOnce(new Error('Network error'))
+      .mockRejectedValueOnce(new ApiError('network', 'Network error', 0))
       .mockResolvedValueOnce([starters]);
 
     render(<SavedTeamsList />);
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Network error');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Network error. Check your connection and try again.'
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
 
     expect(

@@ -12,8 +12,8 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { FormField } from '@/components/ui/FormField';
 import { ApiError } from '@/lib/api/client';
 import { saveTeam, updateSavedTeam } from '@/lib/api/teams';
+import { translateError, translateValidation } from '@/lib/i18n/errors';
 import { format } from '@/lib/i18n/format';
-import type { Dictionary } from '@/lib/i18n/types';
 import { TeamNameSchema } from '@/schemas/team';
 import { useAuthStore } from '@/store/auth-store';
 import { useTeamStore } from '@/store/team-store';
@@ -21,17 +21,10 @@ import { useTeamStore } from '@/store/team-store';
 const PANEL_CLASSES =
   'space-y-4 rounded-2xl border border-border bg-card p-5 shadow-xs sm:p-6';
 
-function getErrorMessage(error: unknown, t: Dictionary): string {
-  if (error instanceof ApiError && error.status === 401) {
-    return t.saveTeam.sessionExpired;
-  }
-  return error instanceof Error ? error.message : t.common.unknownError;
-}
-
 /** Saves the current team to the user's account, or updates the saved team it came from. */
 export function SaveTeamPanel() {
   const router = useRouter();
-  const { t, localePath } = useI18n();
+  const { t, locale, localePath } = useI18n();
   const { user, authStatus } = useAuthStore(
     useShallow((state) => ({ user: state.user, authStatus: state.status }))
   );
@@ -84,7 +77,7 @@ export function SaveTeamPanel() {
   async function save(mode: 'create' | 'update') {
     const parsedName = TeamNameSchema.safeParse(name);
     if (!parsedName.success) {
-      setError(parsedName.error.issues[0].message);
+      setError(translateValidation(parsedName.error.issues[0].message, t));
       return;
     }
 
@@ -118,12 +111,12 @@ export function SaveTeamPanel() {
       if (
         mode === 'update' &&
         saveError instanceof ApiError &&
-        saveError.status === 404
+        saveError.code === 'teamNotFound'
       ) {
         setSource(null);
         setError(t.saveTeam.teamGone);
       } else {
-        setError(getErrorMessage(saveError, t));
+        setError(translateError(saveError, t, locale));
       }
     } finally {
       setIsSaving(false);

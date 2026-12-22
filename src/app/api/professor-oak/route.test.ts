@@ -97,10 +97,13 @@ describe('POST /api/professor-oak', () => {
   it('stops users who used their hourly quota', async () => {
     vi.mocked(consumeOakRequest).mockResolvedValue({
       allowed: false,
-      error: 'Professor Oak needs a break.',
+      code: 'oakHourlyLimit',
     });
 
-    expect((await POST(oakRequest(askToBuild))).status).toBe(429);
+    const response = await POST(oakRequest(askToBuild));
+
+    expect(response.status).toBe(429);
+    expect(await response.json()).toMatchObject({ code: 'oakHourlyLimit' });
     expect(askProfessorOak).not.toHaveBeenCalled();
   });
 

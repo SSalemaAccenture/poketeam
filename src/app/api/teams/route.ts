@@ -17,7 +17,7 @@ import { CreateTeamSchema, MAX_SAVED_TEAMS } from '@/schemas/team';
 export async function GET() {
   const session = await getSession();
   if (!session) {
-    return jsonError(401, 'You need to be logged in');
+    return jsonError(401, 'unauthenticated');
   }
 
   try {
@@ -32,7 +32,7 @@ export async function GET() {
 export async function POST(request: Request) {
   const session = await getSession();
   if (!session) {
-    return jsonError(401, 'You need to be logged in');
+    return jsonError(401, 'unauthenticated');
   }
 
   const body = CreateTeamSchema.safeParse(await readJsonBody(request));
@@ -42,10 +42,7 @@ export async function POST(request: Request) {
 
   try {
     if ((await countTeams(session.userId)) >= MAX_SAVED_TEAMS) {
-      return jsonError(
-        409,
-        `You can save up to ${MAX_SAVED_TEAMS} teams. Delete one to make room.`
-      );
+      return jsonError(409, 'tooManySavedTeams');
     }
 
     const team = await createTeam(session.userId, body.data);

@@ -45,7 +45,7 @@ export async function POST(request: Request) {
 
     if (!user || !isValid) {
       // Same message in both cases, so nobody can find out which usernames exist.
-      return jsonError(401, 'Invalid username or password');
+      return jsonError(401, 'invalidCredentials');
     }
 
     const publicUser = toPublicUser(user);

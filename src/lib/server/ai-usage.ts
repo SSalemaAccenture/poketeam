@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { hitRateLimit, refundRateLimit } from '@/lib/server/rate-limit';
+import type { ApiErrorCode } from '@/schemas/errors';
 import {
   OAK_MESSAGES_PER_DAY,
   OAK_MESSAGES_PER_HOUR,
@@ -11,7 +12,7 @@ const ONE_DAY_IN_SECONDS = 24 * ONE_HOUR_IN_SECONDS;
 
 export type OakQuota =
   | { allowed: true; remaining: number; counterIds: string[] }
-  | { allowed: false; error: string };
+  | { allowed: false; code: ApiErrorCode };
 
 /**
  * Counts one message to Professor Oak. Each call costs money, so there is a
@@ -24,10 +25,7 @@ export async function consumeOakRequest(userId: string): Promise<OakQuota> {
     ONE_HOUR_IN_SECONDS
   );
   if (!user.allowed) {
-    return {
-      allowed: false,
-      error: `Professor Oak needs a break: you can send up to ${OAK_MESSAGES_PER_HOUR} messages per hour.`,
-    };
+    return { allowed: false, code: 'oakHourlyLimit' };
   }
 
   const everyone = await hitRateLimit(
@@ -37,11 +35,7 @@ export async function consumeOakRequest(userId: string): Promise<OakQuota> {
   );
   if (!everyone.allowed) {
     await refundRateLimit(user.counterId);
-    return {
-      allowed: false,
-      error:
-        'Professor Oak has answered too many trainers today. Come back tomorrow!',
-    };
+    return { allowed: false, code: 'oakDailyLimit' };
   }
 
   return {

@@ -1,8 +1,8 @@
-import { render, screen } from '@/test/render';
 import { describe, expect, it } from 'vitest';
 
 import { HomeCallToAction } from '@/components/auth/HomeCallToAction';
 import { useAuthStore } from '@/store/auth-store';
+import { render, screen } from '@/test/render';
 
 describe('HomeCallToAction', () => {
   it('only offers to create an account to visitors', () => {

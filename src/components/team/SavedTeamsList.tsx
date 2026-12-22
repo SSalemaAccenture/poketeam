@@ -12,6 +12,7 @@ import { buttonVariants } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { useSavedTeams } from '@/hooks/useSavedTeams';
+import { translateError } from '@/lib/i18n/errors';
 import { format, plural } from '@/lib/i18n/format';
 import { MAX_SAVED_TEAMS, type SavedTeam } from '@/schemas/team';
 import { useTeamStore } from '@/store/team-store';
@@ -48,7 +49,12 @@ export function SavedTeamsList() {
     return (
       <ErrorState
         title={t.savedTeams.errorTitle}
-        description={error ?? t.savedTeams.errorDescription}
+        description={translateError(
+          error,
+          t,
+          locale,
+          t.savedTeams.errorDescription
+        )}
         onRetry={() => void reload()}
       />
     );
@@ -89,9 +95,7 @@ export function SavedTeamsList() {
       toast.success(format(t.savedTeams.renamed, { name: updated.name }));
       return null;
     } catch (renameError) {
-      return renameError instanceof Error
-        ? renameError.message
-        : t.savedTeams.renameFailed;
+      return translateError(renameError, t, locale, t.savedTeams.renameFailed);
     }
   }
 

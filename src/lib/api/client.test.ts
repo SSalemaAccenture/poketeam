@@ -36,10 +36,11 @@ describe('apiRequest', () => {
     fetchMock.mockResolvedValue(
       Response.json(
         {
+          code: 'usernameTaken',
           error: 'This username is already taken',
-          fieldErrors: { username: ['Taken'] },
+          fieldErrors: { username: ['usernameTaken'] },
         },
-        { status: 409 }
+        { status: 409, headers: { 'Retry-After': '120' } }
       )
     );
 
@@ -49,24 +50,26 @@ describe('apiRequest', () => {
 
     expect(error).toBeInstanceOf(ApiError);
     expect(error).toMatchObject({
-      message: 'This username is already taken',
+      code: 'usernameTaken',
       status: 409,
-      fieldErrors: { username: ['Taken'] },
+      fieldErrors: { username: ['usernameTaken'] },
+      retryAfter: 120,
     });
   });
 
   it('rejects a response that does not match the schema', async () => {
     fetchMock.mockResolvedValue(Response.json({ unexpected: true }));
 
-    await expect(apiRequest('/api/auth/me', UserSchema)).rejects.toThrow(
-      'unexpected data'
-    );
+    await expect(apiRequest('/api/auth/me', UserSchema)).rejects.toMatchObject({
+      code: 'unexpectedResponse',
+    });
   });
 
   it('reports network failures', async () => {
     fetchMock.mockRejectedValue(new TypeError('Failed to fetch'));
 
     await expect(apiRequest('/api/auth/me', UserSchema)).rejects.toMatchObject({
+      code: 'network',
       status: 0,
     });
   });

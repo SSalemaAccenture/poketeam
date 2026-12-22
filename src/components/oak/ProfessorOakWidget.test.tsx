@@ -1,4 +1,3 @@
-import { fireEvent, render, screen } from '@/test/render';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ProfessorOakWidget } from '@/components/oak/ProfessorOakWidget';
@@ -7,6 +6,7 @@ import { useAuthStore } from '@/store/auth-store';
 import { useOakStore } from '@/store/oak-store';
 import { useTeamStore } from '@/store/team-store';
 import { pokemonSummaries } from '@/test/fixtures/pokemon';
+import { fireEvent, render, screen } from '@/test/render';
 
 vi.mock('@/lib/api/professor-oak', () => ({ sendToProfessorOak: vi.fn() }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));

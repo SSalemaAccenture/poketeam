@@ -31,7 +31,8 @@ interface OakState {
   isOpen: boolean;
   entries: ChatEntry[];
   status: 'idle' | 'loading' | 'error';
-  error: string | null;
+  /** Translated by the chat, in the user's language. */
+  error: unknown;
   remainingRequests: number | null;
   open: () => void;
   close: () => void;
@@ -107,13 +108,7 @@ export const useOakStore = create<OakState>()((set, get) => {
         remainingRequests: response.remainingRequests,
       }));
     } catch (error) {
-      set({
-        status: 'error',
-        error:
-          error instanceof Error
-            ? error.message
-            : 'Professor Oak could not answer.',
-      });
+      set({ status: 'error', error });
     }
   }
 

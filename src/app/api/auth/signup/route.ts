@@ -10,6 +10,7 @@ import { getClientIp, hitRateLimit } from '@/lib/server/rate-limit';
 import { createSession } from '@/lib/server/session';
 import { createUser } from '@/lib/server/users';
 import { SignupSchema } from '@/schemas/auth';
+import type { ValidationMessage } from '@/schemas/errors';
 
 const ONE_HOUR_IN_SECONDS = 60 * 60;
 const SIGNUPS_PER_IP = 5;
@@ -36,8 +37,8 @@ export async function POST(request: Request) {
     const user = await createUser(username, await hashPassword(password));
 
     if (!user) {
-      return jsonError(409, 'This username is already taken', {
-        username: ['This username is already taken'],
+      return jsonError(409, 'usernameTaken', {
+        username: ['usernameTaken' satisfies ValidationMessage],
       });
     }
 

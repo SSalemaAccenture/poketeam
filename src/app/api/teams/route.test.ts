@@ -104,7 +104,7 @@ describe('/api/teams', () => {
 
     expect(response.status).toBe(400);
     expect((await response.json()).fieldErrors.pokemonIds).toEqual([
-      'A Pokémon can only appear once in a team',
+      'duplicatePokemon',
     ]);
     expect(createTeam).not.toHaveBeenCalled();
   });

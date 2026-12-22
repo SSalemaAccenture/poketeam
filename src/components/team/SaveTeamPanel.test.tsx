@@ -1,4 +1,3 @@
-import { fireEvent, render, screen, waitFor } from '@/test/render';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SaveTeamPanel } from '@/components/team/SaveTeamPanel';
@@ -7,6 +6,7 @@ import { saveTeam, updateSavedTeam } from '@/lib/api/teams';
 import { useAuthStore } from '@/store/auth-store';
 import { useTeamStore } from '@/store/team-store';
 import { pokemonSummaries } from '@/test/fixtures/pokemon';
+import { fireEvent, render, screen, waitFor } from '@/test/render';
 
 vi.mock('@/lib/api/teams', () => ({
   saveTeam: vi.fn(),
@@ -94,7 +94,7 @@ describe('SaveTeamPanel', () => {
   it('offers to save as new when the loaded team was deleted elsewhere', async () => {
     useTeamStore.setState({ source: { id: 'team-1', name: 'Starters' } });
     vi.mocked(updateSavedTeam).mockRejectedValue(
-      new ApiError('Team not found', 404)
+      new ApiError('teamNotFound', 'Team not found', 404)
     );
     render(<SaveTeamPanel />);
 

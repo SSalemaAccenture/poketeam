@@ -1,10 +1,10 @@
-import { fireEvent, render, screen, waitFor } from '@/test/render';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { UserMenu } from '@/components/layout/UserMenu';
 import { useAuthStore } from '@/store/auth-store';
 import { useTeamStore } from '@/store/team-store';
 import { pokemonSummaries } from '@/test/fixtures/pokemon';
+import { fireEvent, render, screen, waitFor } from '@/test/render';
 
 vi.mock('@/lib/api/auth', () => ({
   fetchCurrentUser: vi.fn(),

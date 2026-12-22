@@ -11,6 +11,7 @@ import { OakAvatar } from '@/components/oak/OakAvatar';
 import { OakComposer } from '@/components/oak/OakComposer';
 import { OakConversation } from '@/components/oak/OakConversation';
 import { buttonVariants } from '@/components/ui/button';
+import { translateError } from '@/lib/i18n/errors';
 import { plural } from '@/lib/i18n/format';
 import { stripLocale } from '@/lib/i18n/paths';
 import { cn } from '@/lib/utils';
@@ -129,7 +130,11 @@ export function ProfessorOakWidget() {
               <OakConversation
                 entries={entries}
                 status={status}
-                error={error}
+                error={
+                  status === 'error'
+                    ? translateError(error, t, locale, t.oak.error)
+                    : null
+                }
                 onRetry={() => void retry(teamIds)}
                 quickPrompts={quickPrompts}
                 onQuickPrompt={(prompt) => void send(prompt, teamIds)}

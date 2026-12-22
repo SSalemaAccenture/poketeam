@@ -1,8 +1,8 @@
-import { fireEvent, render, screen } from '@/test/render';
 import { describe, expect, it } from 'vitest';
 
 import { PokedexBrowser } from '@/components/pokemon/PokedexBrowser';
 import { pokemonSummaries } from '@/test/fixtures/pokemon';
+import { fireEvent, render, screen } from '@/test/render';
 
 function renderBrowser() {
   render(<PokedexBrowser pokedex={pokemonSummaries} />);

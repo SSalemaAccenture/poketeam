@@ -1,18 +1,20 @@
 import { z } from 'zod';
 
+import type { ValidationMessage } from '@/schemas/errors';
+
 export const UsernameSchema = z
   .string()
   .trim()
   .toLowerCase()
-  .min(3, 'Username must be at least 3 characters')
-  .max(20, 'Username must be at most 20 characters')
-  .regex(/^[a-z0-9_]+$/, 'Use only letters, numbers and underscores');
+  .min(3, 'usernameTooShort' satisfies ValidationMessage)
+  .max(20, 'usernameTooLong' satisfies ValidationMessage)
+  .regex(/^[a-z0-9_]+$/, 'usernameFormat' satisfies ValidationMessage);
 
 // bcrypt only uses the first 72 bytes of a password.
 export const PasswordSchema = z
   .string()
-  .min(8, 'Password must be at least 8 characters')
-  .max(72, 'Password must be at most 72 characters');
+  .min(8, 'passwordTooShort' satisfies ValidationMessage)
+  .max(72, 'passwordTooLong' satisfies ValidationMessage);
 
 /** Body of `POST /api/auth/signup`. */
 export const SignupSchema = z.object({
@@ -24,14 +26,18 @@ export const SignupSchema = z.object({
 export const SignupFormSchema = SignupSchema.extend({
   confirmPassword: z.string(),
 }).refine((values) => values.password === values.confirmPassword, {
-  message: 'Passwords do not match',
+  message: 'passwordsMismatch' satisfies ValidationMessage,
   path: ['confirmPassword'],
 });
 
 /** Body of `POST /api/auth/login`. No format rules here: they would hint at valid accounts. */
 export const LoginSchema = z.object({
-  username: z.string().trim().toLowerCase().min(1, 'Username is required'),
-  password: z.string().min(1, 'Password is required'),
+  username: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .min(1, 'usernameRequired' satisfies ValidationMessage),
+  password: z.string().min(1, 'passwordRequired' satisfies ValidationMessage),
 });
 
 export const PublicUserSchema = z.object({

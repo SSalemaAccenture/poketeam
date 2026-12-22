@@ -1,8 +1,8 @@
-import { render, screen } from '@/test/render';
 import { describe, expect, it } from 'vitest';
 
 import { PokemonCard } from '@/components/pokemon/PokemonCard';
 import { pokemonSummaries } from '@/test/fixtures/pokemon';
+import { render, screen } from '@/test/render';
 
 const [bulbasaur] = pokemonSummaries;
 const mrMime = pokemonSummaries[3];

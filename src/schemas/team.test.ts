@@ -14,20 +14,16 @@ describe('CreateTeamSchema', () => {
   });
 
   it.each([
-    [
-      'an empty name',
-      { name: '   ', pokemonIds: [25] },
-      'Give your team a name',
-    ],
+    ['an empty name', { name: '   ', pokemonIds: [25] }, 'teamNameRequired'],
     [
       'seven Pokémon',
       { name: 'Team', pokemonIds: [1, 2, 3, 4, 5, 6, 7] },
-      'A team has at most 6 Pokémon',
+      'teamTooBig',
     ],
     [
       'the same Pokémon twice',
       { name: 'Team', pokemonIds: [25, 25] },
-      'A Pokémon can only appear once in a team',
+      'duplicatePokemon',
     ],
   ])('rejects %s', (_, input, message) => {
     const result = CreateTeamSchema.safeParse(input);
@@ -45,7 +41,7 @@ describe('CreateTeamSchema', () => {
 describe('UpdateTeamSchema', () => {
   it('rejects an empty update', () => {
     expect(UpdateTeamSchema.safeParse({}).error?.issues[0]?.message).toBe(
-      'Nothing to update'
+      'nothingToUpdate'
     );
   });
 });

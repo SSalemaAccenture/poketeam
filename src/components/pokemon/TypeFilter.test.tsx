@@ -1,7 +1,7 @@
-import { fireEvent, render, screen } from '@/test/render';
 import { describe, expect, it, vi } from 'vitest';
 
 import { TypeFilter } from '@/components/pokemon/TypeFilter';
+import { fireEvent, render, screen } from '@/test/render';
 
 describe('TypeFilter', () => {
   it('folds the chips behind a toggle and closes it after a choice', () => {

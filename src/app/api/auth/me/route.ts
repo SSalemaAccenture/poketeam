@@ -6,7 +6,7 @@ export async function GET() {
   const session = await getSession();
 
   if (!session) {
-    return jsonError(401, 'Not authenticated');
+    return jsonError(401, 'unauthenticated');
   }
 
   return Response.json({

@@ -78,7 +78,7 @@ export async function proxy(request: NextRequest) {
   if (pathname.startsWith('/api/')) {
     if (!SAFE_METHODS.includes(request.method) && isCrossSiteRequest(request)) {
       return NextResponse.json(
-        { error: 'Cross-site requests are not allowed' },
+        { code: 'crossSite', error: 'Cross-site requests are not allowed' },
         { status: 403 }
       );
     }

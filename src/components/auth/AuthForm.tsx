@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { FormField } from '@/components/ui/FormField';
 import { login, signup } from '@/lib/api/auth';
 import { ApiError } from '@/lib/api/client';
+import { translateError, translateFieldErrors } from '@/lib/i18n/errors';
 import { format } from '@/lib/i18n/format';
 import { LoginSchema, SignupFormSchema } from '@/schemas/auth';
 import { useAuthStore } from '@/store/auth-store';
@@ -23,20 +24,9 @@ interface AuthFormProps {
   redirectTo: string;
 }
 
-/** Keeps the first message of each field, e.g. `{ username: ['Too short'] }` → `{ username: 'Too short' }`. */
-function toFieldErrors(
-  errors: Record<string, string[] | undefined>
-): FieldErrors {
-  return Object.fromEntries(
-    Object.entries(errors)
-      .filter(([, messages]) => messages?.length)
-      .map(([field, messages]) => [field, messages?.[0]])
-  );
-}
-
 export function AuthForm({ mode, redirectTo }: AuthFormProps) {
   const router = useRouter();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const setUser = useAuthStore((state) => state.setUser);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -53,7 +43,9 @@ export function AuthForm({ mode, redirectTo }: AuthFormProps) {
       ? SignupFormSchema.safeParse(values)
       : LoginSchema.safeParse(values);
     if (!parsed.success) {
-      setFieldErrors(toFieldErrors(z.flattenError(parsed.error).fieldErrors));
+      setFieldErrors(
+        translateFieldErrors(z.flattenError(parsed.error).fieldErrors, t)
+      );
       setFormError(null);
       return;
     }
@@ -75,13 +67,14 @@ export function AuthForm({ mode, redirectTo }: AuthFormProps) {
       toast.success(format(t.auth[mode].welcome, { username: user.username }));
       router.push(redirectTo);
     } catch (error) {
+      // The API checks the same rules: its field errors are shown next to the fields.
       const apiFieldErrors =
-        error instanceof ApiError ? toFieldErrors(error.fieldErrors) : {};
+        error instanceof ApiError
+          ? translateFieldErrors(error.fieldErrors, t)
+          : {};
       setFieldErrors(apiFieldErrors);
       if (Object.keys(apiFieldErrors).length === 0) {
-        setFormError(
-          error instanceof ApiError ? error.message : t.common.unknownError
-        );
+        setFormError(translateError(error, t, locale));
       }
       setIsSubmitting(false);
     }

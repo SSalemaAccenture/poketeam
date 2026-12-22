@@ -1,16 +1,30 @@
 import { z } from 'zod';
 
+import { API_ERROR_CODES, type ApiErrorCode } from '@/schemas/errors';
+
 const ApiErrorBodySchema = z.object({
+  // A code this version of the app doesn't know is shown as a generic error.
+  code: z.enum(API_ERROR_CODES).catch('serverError'),
   error: z.string(),
   fieldErrors: z.record(z.string(), z.array(z.string()).optional()).optional(),
 });
 
-/** Error returned by our own REST API, with optional per-field messages. */
+/** Our API's error codes, plus the failures that happen before reaching it. */
+export type ClientErrorCode = ApiErrorCode | 'network' | 'unexpectedResponse';
+
+/**
+ * Error returned by our own REST API. The UI translates `code`; `message`
+ * is the English text meant for developers.
+ */
 export class ApiError extends Error {
   constructor(
+    public readonly code: ClientErrorCode,
     message: string,
     public readonly status: number,
-    public readonly fieldErrors: Record<string, string[] | undefined> = {}
+    /** Validation message keys per field, e.g. `{ username: ['usernameTaken'] }`. */
+    public readonly fieldErrors: Record<string, string[] | undefined> = {},
+    /** Seconds to wait before trying again (`Retry-After` header). */
+    public readonly retryAfter: number | null = null
   ) {
     super(message);
     this.name = 'ApiError';
@@ -38,10 +52,7 @@ export async function apiRequest<Schema extends z.ZodType>(
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
-    throw new ApiError(
-      'Network error. Check your connection and try again.',
-      0
-    );
+    throw new ApiError('network', 'Network error', 0);
   }
 
   const data: unknown =
@@ -49,21 +60,25 @@ export async function apiRequest<Schema extends z.ZodType>(
 
   if (!response.ok) {
     const errorBody = ApiErrorBodySchema.safeParse(data);
+    const retryAfter = Number(response.headers.get('Retry-After')) || null;
     throw errorBody.success
       ? new ApiError(
+          errorBody.data.code,
           errorBody.data.error,
           response.status,
-          errorBody.data.fieldErrors
+          errorBody.data.fieldErrors,
+          retryAfter
         )
-      : new ApiError(
-          'Something went wrong. Please try again.',
-          response.status
-        );
+      : new ApiError('serverError', 'Unexpected error', response.status);
   }
 
   const result = schema.safeParse(data);
   if (!result.success) {
-    throw new ApiError('The server returned unexpected data.', response.status);
+    throw new ApiError(
+      'unexpectedResponse',
+      'The server returned unexpected data',
+      response.status
+    );
   }
 
   return result.data;

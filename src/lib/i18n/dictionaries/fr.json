@@ -204,7 +204,6 @@
     "saved": "« {name} » sauvegardée",
     "updated": "« {name} » mise à jour",
     "myTeams": "Mes équipes",
-    "sessionExpired": "Votre session a expiré. Veuillez vous reconnecter.",
     "teamGone": "Cette équipe n’existe plus. Sauvegardez-la plutôt comme nouvelle équipe."
   },
   "savedTeams": {
@@ -359,5 +358,42 @@
       "loaded": "Chargée dans votre équipe"
     },
     "error": "Le Professeur Chen n’a pas pu répondre."
+  },
+  "errors": {
+    "invalidFields": "Certains champs sont invalides.",
+    "invalidCredentials": "Nom d’utilisateur ou mot de passe incorrect.",
+    "usernameTaken": "Ce nom d’utilisateur est déjà pris.",
+    "unauthenticated": "Votre session a expiré. Veuillez vous reconnecter.",
+    "teamNotFound": "Cette équipe n’existe plus.",
+    "tooManySavedTeams": "Vous pouvez sauvegarder jusqu’à {max} équipes. Supprimez-en une pour faire de la place.",
+    "tooManyAttempts": {
+      "one": "Trop de tentatives. Réessayez dans {count} minute.",
+      "other": "Trop de tentatives. Réessayez dans {count} minutes."
+    },
+    "crossSite": "Cette requête a été bloquée pour votre sécurité. Veuillez recharger la page.",
+    "oakUnavailable": "Le Professeur Chen n’est pas disponible pour le moment.",
+    "oakFailed": "Le Professeur Chen n’a pas pu répondre. Réessayez dans un instant.",
+    "oakHourlyLimit": "Le Professeur Chen fait une pause : vous pouvez envoyer jusqu’à {max} messages par heure.",
+    "oakDailyLimit": "Le Professeur Chen a répondu à trop de dresseurs aujourd’hui. Revenez demain !",
+    "serverError": "Une erreur est survenue. Veuillez réessayer.",
+    "network": "Erreur réseau. Vérifiez votre connexion et réessayez.",
+    "unexpectedResponse": "Le serveur a renvoyé des données inattendues."
+  },
+  "validation": {
+    "usernameRequired": "Le nom d’utilisateur est obligatoire",
+    "usernameTooShort": "Le nom d’utilisateur doit contenir au moins 3 caractères",
+    "usernameTooLong": "Le nom d’utilisateur doit contenir au plus 20 caractères",
+    "usernameFormat": "Utilisez uniquement des lettres, des chiffres et des tirets bas",
+    "usernameTaken": "Ce nom d’utilisateur est déjà pris",
+    "passwordRequired": "Le mot de passe est obligatoire",
+    "passwordTooShort": "Le mot de passe doit contenir au moins 8 caractères",
+    "passwordTooLong": "Le mot de passe doit contenir au plus 72 caractères",
+    "passwordsMismatch": "Les mots de passe ne correspondent pas",
+    "teamNameRequired": "Donnez un nom à votre équipe",
+    "teamNameTooLong": "Le nom de l’équipe doit contenir au plus 40 caractères",
+    "teamNeedsPokemon": "Une équipe doit contenir au moins un Pokémon",
+    "teamTooBig": "Une équipe contient au plus 6 Pokémon",
+    "duplicatePokemon": "Un Pokémon ne peut apparaître qu’une fois dans une équipe",
+    "nothingToUpdate": "Rien à mettre à jour"
   }
 }

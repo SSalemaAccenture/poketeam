@@ -8,6 +8,7 @@ import { useI18n } from '@/components/i18n/I18nProvider';
 import { TeamGradeBadge } from '@/components/team/TeamGradeBadge';
 import { TeamScoreBreakdown } from '@/components/team/TeamScoreBreakdown';
 import { Button } from '@/components/ui/button';
+import { translateValidation } from '@/lib/i18n/errors';
 import { format, formatNodes } from '@/lib/i18n/format';
 import { scoreTeam } from '@/lib/team-score';
 import { TeamNameSchema, MAX_TEAM_SIZE, type SavedTeam } from '@/schemas/team';
@@ -38,7 +39,7 @@ export function SavedTeamCard({
     event.preventDefault();
     const parsed = TeamNameSchema.safeParse(name);
     if (!parsed.success) {
-      setError(parsed.error.issues[0].message);
+      setError(translateValidation(parsed.error.issues[0].message, t));
       return;
     }
 

@@ -19,12 +19,12 @@ import {
 /** POST /api/professor-oak — chats with Professor Oak (Claude) about the trainer's team. */
 export async function POST(request: Request) {
   if (!isCoachEnabled()) {
-    return jsonError(503, 'Professor Oak is not available on this server.');
+    return jsonError(503, 'oakUnavailable');
   }
 
   const session = await getSession();
   if (!session) {
-    return jsonError(401, 'You need to be logged in');
+    return jsonError(401, 'unauthenticated');
   }
 
   const body = OakRequestSchema.safeParse(await readJsonBody(request));
@@ -39,7 +39,7 @@ export async function POST(request: Request) {
 
     const quota = await consumeOakRequest(session.userId);
     if (!quota.allowed) {
-      return jsonError(429, quota.error);
+      return jsonError(429, quota.code);
     }
 
     let answer: OakAnswer;
@@ -48,10 +48,7 @@ export async function POST(request: Request) {
     } catch (aiError) {
       console.error(aiError);
       await refundOakRequest(quota.counterIds);
-      return jsonError(
-        502,
-        'Professor Oak could not answer right now. Please try again in a moment.'
-      );
+      return jsonError(502, 'oakFailed');
     }
 
     // Never trust the AI blindly: keep only suggestions that follow our rules.

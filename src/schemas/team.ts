@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import type { ValidationMessage } from '@/schemas/errors';
 import { POKEDEX_SIZE, PokemonSummarySchema } from '@/schemas/pokemon';
 
 export const MAX_TEAM_SIZE = 6;
@@ -8,16 +9,16 @@ export const MAX_SAVED_TEAMS = 20;
 export const TeamNameSchema = z
   .string()
   .trim()
-  .min(1, 'Give your team a name')
-  .max(40, 'Team name must be at most 40 characters');
+  .min(1, 'teamNameRequired' satisfies ValidationMessage)
+  .max(40, 'teamNameTooLong' satisfies ValidationMessage);
 
 export const TeamPokemonIdsSchema = z
   .array(z.number().int().min(1).max(POKEDEX_SIZE))
-  .min(1, 'A team needs at least one Pokémon')
-  .max(MAX_TEAM_SIZE, `A team has at most ${MAX_TEAM_SIZE} Pokémon`)
+  .min(1, 'teamNeedsPokemon' satisfies ValidationMessage)
+  .max(MAX_TEAM_SIZE, 'teamTooBig' satisfies ValidationMessage)
   .refine(
     (ids) => new Set(ids).size === ids.length,
-    'A Pokémon can only appear once in a team'
+    'duplicatePokemon' satisfies ValidationMessage
   );
 
 /** Body of `POST /api/teams`. */
@@ -35,7 +36,7 @@ export const UpdateTeamSchema = z
   .refine(
     (update) => update.name !== undefined || update.pokemonIds !== undefined,
     {
-      message: 'Nothing to update',
+      message: 'nothingToUpdate' satisfies ValidationMessage,
     }
   );
 

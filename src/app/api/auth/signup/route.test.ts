@@ -63,8 +63,9 @@ describe('POST /api/auth/signup', () => {
     );
 
     expect(response.status).toBe(409);
-    expect((await response.json()).fieldErrors).toEqual({
-      username: ['This username is already taken'],
+    expect(await response.json()).toMatchObject({
+      code: 'usernameTaken',
+      fieldErrors: { username: ['usernameTaken'] },
     });
     expect(createSession).not.toHaveBeenCalled();
   });
@@ -75,8 +76,9 @@ describe('POST /api/auth/signup', () => {
     );
 
     expect(response.status).toBe(400);
+    // Validation messages are keys, translated by the browser.
     expect((await response.json()).fieldErrors.password).toEqual([
-      'Password must be at least 8 characters',
+      'passwordTooShort',
     ]);
     expect(createUser).not.toHaveBeenCalled();
   });
