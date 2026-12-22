@@ -20,13 +20,13 @@ export function UserMenu() {
   const user = useAuthStore((state) => state.user);
   const status = useAuthStore((state) => state.status);
   const logout = useAuthStore((state) => state.logout);
-  const setTeamSource = useTeamStore((state) => state.setSource);
+  const clearTeam = useTeamStore((state) => state.clearTeam);
 
   async function handleLogout() {
     try {
       await logout();
-      // The draft team stays, but it is no longer linked to this account's saved team.
-      setTeamSource(null);
+      // The draft team belongs to the logged-out user: empty it (and its localStorage copy).
+      clearTeam();
       useOakStore.getState().reset();
       useOakStore.getState().close();
       toast('You are logged out. See you soon!');
