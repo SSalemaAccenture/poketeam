@@ -8,7 +8,6 @@ import { useShallow } from 'zustand/react/shallow';
 import { useI18n } from '@/components/i18n/I18nProvider';
 import { Button } from '@/components/ui/button';
 import { format } from '@/lib/i18n/format';
-import { formatPokemonName } from '@/lib/pokemon';
 import { cn } from '@/lib/utils';
 import type { PokemonSummary } from '@/schemas/pokemon';
 import { MAX_TEAM_SIZE, useTeamStore } from '@/store/team-store';
@@ -24,7 +23,7 @@ export function AddToTeamButton({
   variant = 'default',
 }: AddToTeamButtonProps) {
   const router = useRouter();
-  const { t, localePath } = useI18n();
+  const { t, locale, localePath } = useI18n();
   const { hasHydrated, isInTeam, addMember, removeMember } = useTeamStore(
     useShallow((state) => ({
       hasHydrated: state.hasHydrated,
@@ -34,7 +33,7 @@ export function AddToTeamButton({
     }))
   );
 
-  const name = formatPokemonName(pokemon.name);
+  const name = pokemon.names[locale];
   const label = format(isInTeam ? t.team.removeNamed : t.team.addNamed, {
     name,
   });

@@ -6,7 +6,7 @@ import type { PokemonSummary, PokemonType } from '@/schemas/pokemon';
 function team(...typesList: PokemonType[][]): PokemonSummary[] {
   return typesList.map((types, index) => ({
     id: index + 1,
-    name: `pokemon-${index + 1}`,
+    names: { en: `Pokémon ${index + 1}`, fr: `Pokémon ${index + 1}` },
     types,
     image: null,
   }));

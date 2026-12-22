@@ -1,7 +1,6 @@
 import { create } from 'zustand';
 
 import { sendToProfessorOak } from '@/lib/api/professor-oak';
-import { formatPokemonName } from '@/lib/pokemon';
 import {
   type ChatMessage,
   MAX_CHAT_HISTORY,
@@ -60,11 +59,11 @@ export function toChatHistory(entries: ChatEntry[]): ChatMessage[] {
     const notes = [
       ...entry.swaps.map(
         (swap) =>
-          `[Suggested: ${swap.replace ? `replace ${formatPokemonName(swap.replace.name)} with` : 'add'} ${formatPokemonName(swap.with.name)}]`
+          `[Suggested: ${swap.replace ? `replace ${swap.replace.names.en} with` : 'add'} ${swap.with.names.en}]`
       ),
       entry.newTeam
         ? `[Proposed team "${entry.newTeam.name}": ${entry.newTeam.members
-            .map((member) => formatPokemonName(member.pokemon.name))
+            .map((member) => member.pokemon.names.en)
             .join(', ')}]`
         : '',
     ].filter(Boolean);

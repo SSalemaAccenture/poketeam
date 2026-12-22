@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  AbilityResponseSchema,
   PokemonIdSchema,
   PokemonResponseSchema,
   PokemonSpeciesResponseSchema,
@@ -55,23 +56,47 @@ describe('PokemonResponseSchema', () => {
 });
 
 describe('PokemonSpeciesResponseSchema', () => {
-  it('keeps the English genus and a cleaned-up description', () => {
+  it('keeps the name, genus and a cleaned-up description in each language', () => {
     const result = PokemonSpeciesResponseSchema.parse(bulbasaurSpeciesResponse);
 
     expect(result).toEqual({
-      genus: 'Seed Pokémon',
-      description:
-        'A strange seed was planted on its back at birth. This Pokémon grows.',
+      names: { en: 'Bulbasaur', fr: 'Bulbizarre' },
+      genus: { en: 'Seed Pokémon', fr: 'Graine' },
+      description: {
+        en: 'A strange seed was planted on its back at birth. This Pokémon grows.',
+        fr: 'Une graine…',
+      },
     });
   });
 
-  it('returns null values when no English text is available', () => {
+  it('falls back to English, then to the slug or null', () => {
     const result = PokemonSpeciesResponseSchema.parse({
-      genera: [],
+      name: 'missingno',
+      names: [],
+      genera: [{ genus: 'Glitch Pokémon', language: { name: 'en' } }],
       flavor_text_entries: [],
     });
 
-    expect(result).toEqual({ genus: null, description: null });
+    expect(result).toEqual({
+      names: { en: 'missingno', fr: 'missingno' },
+      genus: { en: 'Glitch Pokémon', fr: 'Glitch Pokémon' },
+      description: { en: null, fr: null },
+    });
+  });
+});
+
+describe('AbilityResponseSchema', () => {
+  it('keeps the ability name in each language', () => {
+    const result = AbilityResponseSchema.parse({
+      name: 'overgrow',
+      names: [
+        { name: 'Engrais', language: { name: 'fr' } },
+        { name: 'Overgrow', language: { name: 'en' } },
+        { name: 'Notdünger', language: { name: 'de' } },
+      ],
+    });
+
+    expect(result).toEqual({ en: 'Overgrow', fr: 'Engrais' });
   });
 });
 

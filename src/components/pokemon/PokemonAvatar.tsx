@@ -1,6 +1,8 @@
+'use client';
+
 import Image from 'next/image';
 
-import { formatPokemonName } from '@/lib/pokemon';
+import { useI18n } from '@/components/i18n/I18nProvider';
 import { TYPE_STYLES } from '@/lib/type-styles';
 import { cn } from '@/lib/utils';
 import type { PokemonSummary } from '@/schemas/pokemon';
@@ -26,8 +28,9 @@ export function PokemonAvatar({
   labelled = true,
   className,
 }: PokemonAvatarProps) {
+  const { locale } = useI18n();
   const { box, pixels } = SIZES[size];
-  const name = formatPokemonName(pokemon.name);
+  const name = pokemon.names[locale];
 
   return (
     <span

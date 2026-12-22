@@ -3,7 +3,6 @@ import 'server-only';
 import Anthropic from '@anthropic-ai/sdk';
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 
-import { formatPokemonName } from '@/lib/pokemon';
 import { getAnthropicConfig } from '@/lib/server/env';
 import { analyzeTeam } from '@/lib/type-chart';
 import type { PokemonSummary } from '@/schemas/pokemon';
@@ -51,7 +50,7 @@ export function buildSystemPrompt(team: PokemonSummary[]): string {
   const facts = {
     team: team.map((pokemon) => ({
       pokedexNumber: pokemon.id,
-      name: formatPokemonName(pokemon.name),
+      name: pokemon.names.en,
       types: pokemon.types,
     })),
     emptySlots: MAX_TEAM_SIZE - team.length,

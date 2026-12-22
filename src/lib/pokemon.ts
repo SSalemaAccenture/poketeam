@@ -1,31 +1,27 @@
-import type { Pokemon, PokemonSummary } from '@/schemas/pokemon';
+import type {
+  Pokemon,
+  PokemonSpecies,
+  PokemonSummary,
+} from '@/schemas/pokemon';
 
-// PokéAPI uses URL-friendly slugs; a few names need their real spelling.
-const SPECIAL_NAMES: Record<string, string> = {
-  'nidoran-f': 'Nidoran ♀',
-  'nidoran-m': 'Nidoran ♂',
-  'mr-mime': 'Mr. Mime',
-  farfetchd: "Farfetch'd",
-};
-
-export function toPokemonSummary(pokemon: Pokemon): PokemonSummary {
+export function toPokemonSummary(
+  pokemon: Pokemon,
+  species: PokemonSpecies
+): PokemonSummary {
   return {
     id: pokemon.id,
-    name: pokemon.name,
+    names: species.names,
     types: pokemon.types,
     image: pokemon.image,
   };
 }
 
-/** Turns an API slug such as `mr-mime` into a display name (`Mr. Mime`). */
-export function formatPokemonName(name: string): string {
-  return (
-    SPECIAL_NAMES[name] ??
-    name
-      .split('-')
-      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-      .join(' ')
-  );
+/** Turns an API slug such as `swift-swim` into a readable name (`Swift Swim`). */
+export function formatSlug(slug: string): string {
+  return slug
+    .split('-')
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
 }
 
 /** Formats a Pokédex number the way the games do: `25` → `#025`. */

@@ -2,6 +2,8 @@ import type { z } from 'zod';
 
 import { toPokemonSummary } from '@/lib/pokemon';
 import {
+  AbilityResponseSchema,
+  type LocalizedText,
   POKEDEX_SIZE,
   type Pokemon,
   PokemonResponseSchema,
@@ -53,17 +55,37 @@ export function getPokemonSpecies(id: number): Promise<PokemonSpecies | null> {
   );
 }
 
+/** Names of an ability in each language, e.g. `{ en: 'Overgrow', fr: 'Engrais' }`. */
+export function getAbility(name: string): Promise<LocalizedText | null> {
+  return fetchFromPokeApi(
+    `/ability/${encodeURIComponent(name)}`,
+    AbilityResponseSchema
+  );
+}
+
+/** A Pokémon's card data: types and artwork from `/pokemon`, names from `/pokemon-species`. */
+export async function getPokemonSummary(
+  id: number
+): Promise<PokemonSummary | null> {
+  const [pokemon, species] = await Promise.all([
+    getPokemon(id),
+    getPokemonSpecies(id),
+  ]);
+
+  return pokemon && species ? toPokemonSummary(pokemon, species) : null;
+}
+
 /** Loads the first-generation Pokédex (#1 to #151). */
 export async function getPokedex(): Promise<PokemonSummary[]> {
   const ids = Array.from({ length: POKEDEX_SIZE }, (_, index) => index + 1);
-  const pokedex = await Promise.all(ids.map((id) => getPokemon(id)));
+  const pokedex = await Promise.all(ids.map(getPokemonSummary));
 
   return pokedex.map((pokemon, index) => {
     if (!pokemon) {
       throw new Error(`Pokémon #${ids[index]} is missing from PokéAPI`);
     }
 
-    return toPokemonSummary(pokemon);
+    return pokemon;
   });
 }
 
@@ -71,7 +93,7 @@ export async function getPokedex(): Promise<PokemonSummary[]> {
 export async function getPokemonSummaries(
   ids: number[]
 ): Promise<PokemonSummary[]> {
-  const pokemon = await Promise.all(ids.map((id) => getPokemon(id)));
+  const pokemon = await Promise.all(ids.map(getPokemonSummary));
 
-  return pokemon.filter((entry) => entry !== null).map(toPokemonSummary);
+  return pokemon.filter((entry) => entry !== null);
 }

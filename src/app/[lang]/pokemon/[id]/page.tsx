@@ -8,13 +8,18 @@ import { PokemonNavigation } from '@/components/pokemon/PokemonNavigation';
 import { PokemonStats } from '@/components/pokemon/PokemonStats';
 import { TypeBadge } from '@/components/pokemon/TypeBadge';
 import { AddToTeamButton } from '@/components/team/AddToTeamButton';
-import { getPokemon, getPokemonSpecies } from '@/lib/api/pokemon';
+import {
+  getAbility,
+  getPokemon,
+  getPokemonSpecies,
+  getPokemonSummary,
+} from '@/lib/api/pokemon';
 import { localizePath } from '@/lib/i18n/paths';
 import { format, formatMeasure } from '@/lib/i18n/format';
 import { getDictionary, getLocale } from '@/lib/i18n/server';
 import {
   formatPokedexNumber,
-  formatPokemonName,
+  formatSlug,
   toPokemonSummary,
 } from '@/lib/pokemon';
 import { TYPE_STYLES } from '@/lib/type-styles';
@@ -33,14 +38,13 @@ export async function generateMetadata(
 ): Promise<Metadata> {
   const { id } = await props.params;
   const parsedId = PokemonIdSchema.safeParse(id);
-  const [pokemon, t] = await Promise.all([
-    parsedId.success ? getPokemon(parsedId.data) : null,
+  const [species, locale, t] = await Promise.all([
+    parsedId.success ? getPokemonSpecies(parsedId.data) : null,
+    getLocale(),
     getDictionary(),
   ]);
 
-  return {
-    title: pokemon ? formatPokemonName(pokemon.name) : t.pokemon.notFound,
-  };
+  return { title: species ? species.names[locale] : t.pokemon.notFound };
 }
 
 export default async function PokemonDetailsPage(
@@ -55,19 +59,25 @@ export default async function PokemonDetailsPage(
   }
 
   const id = parsedId.data;
-  const [pokemon, species, previous, next] = await Promise.all([
+  const [pokemon, species, previous, next, locale, t] = await Promise.all([
     getPokemon(id),
     getPokemonSpecies(id),
-    id > 1 ? getPokemon(id - 1) : null,
-    id < POKEDEX_SIZE ? getPokemon(id + 1) : null,
+    id > 1 ? getPokemonSummary(id - 1) : null,
+    id < POKEDEX_SIZE ? getPokemonSummary(id + 1) : null,
+    getLocale(),
+    getDictionary(),
   ]);
 
-  if (!pokemon) {
+  if (!pokemon || !species) {
     notFound();
   }
 
-  const [locale, t] = await Promise.all([getLocale(), getDictionary()]);
-  const name = formatPokemonName(pokemon.name);
+  const abilityNames = await Promise.all(
+    pokemon.abilities.map((ability) => getAbility(ability.name))
+  );
+  const name = species.names[locale];
+  const genus = species.genus[locale];
+  const description = species.description[locale];
 
   return (
     <div className="space-y-8">
@@ -107,9 +117,7 @@ export default async function PokemonDetailsPage(
             <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
               {name}
             </h1>
-            {species?.genus ? (
-              <p className="text-muted-foreground">{species.genus}</p>
-            ) : null}
+            {genus ? <p className="text-muted-foreground">{genus}</p> : null}
             <ul
               className="flex flex-wrap gap-2"
               aria-label={t.pokemon.typesLabel}
@@ -122,10 +130,8 @@ export default async function PokemonDetailsPage(
             </ul>
           </header>
 
-          {species?.description ? (
-            <p className="max-w-prose text-lg leading-relaxed">
-              {species.description}
-            </p>
+          {description ? (
+            <p className="max-w-prose text-lg leading-relaxed">{description}</p>
           ) : null}
 
           <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">
@@ -149,9 +155,9 @@ export default async function PokemonDetailsPage(
               <dt className="text-muted-foreground text-sm">
                 {t.pokemon.abilities}
               </dt>
-              {pokemon.abilities.map((ability) => (
+              {pokemon.abilities.map((ability, index) => (
                 <dd key={ability.name} className="font-semibold">
-                  {formatPokemonName(ability.name)}
+                  {abilityNames[index]?.[locale] ?? formatSlug(ability.name)}
                   {ability.isHidden ? (
                     <span className="text-muted-foreground ml-1 text-xs font-normal">
                       {t.pokemon.hiddenAbility}
@@ -162,7 +168,7 @@ export default async function PokemonDetailsPage(
             </div>
           </dl>
 
-          <AddToTeamButton pokemon={toPokemonSummary(pokemon)} />
+          <AddToTeamButton pokemon={toPokemonSummary(pokemon, species)} />
 
           <section aria-labelledby="base-stats" className="space-y-4">
             <h2 id="base-stats" className="text-2xl font-semibold">
@@ -173,10 +179,7 @@ export default async function PokemonDetailsPage(
         </div>
       </article>
 
-      <PokemonNavigation
-        previous={previous ? toPokemonSummary(previous) : null}
-        next={next ? toPokemonSummary(next) : null}
-      />
+      <PokemonNavigation previous={previous} next={next} />
     </div>
   );
 }

@@ -23,7 +23,7 @@ import type { PokemonSummary } from '@/schemas/pokemon';
 export function PokedexBrowser({ pokedex }: { pokedex: PokemonSummary[] }) {
   const { t, locale } = useI18n();
   const [filters, setFilters] = useState<PokedexFilters>(DEFAULT_FILTERS);
-  const results = filterPokedex(pokedex, filters);
+  const results = filterPokedex(pokedex, filters, locale);
 
   return (
     <div className="space-y-6">

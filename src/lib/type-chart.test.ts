@@ -8,7 +8,12 @@ import {
 import type { PokemonSummary, PokemonType } from '@/schemas/pokemon';
 
 function member(id: number, types: PokemonType[]): PokemonSummary {
-  return { id, name: `pokemon-${id}`, types, image: null };
+  return {
+    id,
+    names: { en: `Pokémon ${id}`, fr: `Pokémon ${id}` },
+    types,
+    image: null,
+  };
 }
 
 describe('getDamageMultiplier', () => {

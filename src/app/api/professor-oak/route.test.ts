@@ -18,7 +18,12 @@ vi.mock('@/lib/api/pokemon', () => ({ getPokemonSummaries: vi.fn() }));
 const counterIds = ['oak:user:user-1:0', 'oak:global:0'];
 
 function summary(id: number) {
-  return { id, name: `pokemon-${id}`, types: ['normal' as const], image: null };
+  return {
+    id,
+    names: { en: `Pokémon ${id}`, fr: `Pokémon ${id}` },
+    types: ['normal' as const],
+    image: null,
+  };
 }
 
 function oakRequest(body: unknown) {

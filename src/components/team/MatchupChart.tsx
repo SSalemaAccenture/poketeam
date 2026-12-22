@@ -4,7 +4,6 @@ import { useI18n } from '@/components/i18n/I18nProvider';
 import { PokemonAvatar } from '@/components/pokemon/PokemonAvatar';
 import { TypeBadge } from '@/components/pokemon/TypeBadge';
 import { Panel } from '@/components/ui/Panel';
-import { formatPokemonName } from '@/lib/pokemon';
 import { formatMultiplier, type TypeMatchup } from '@/lib/type-chart';
 import { cn } from '@/lib/utils';
 import type { PokemonSummary } from '@/schemas/pokemon';
@@ -54,7 +53,7 @@ interface MatchupChartProps {
 
 /** Damage each attack type deals to each team member, like the type charts fans know. */
 export function MatchupChart({ matchups, members }: MatchupChartProps) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const text = t.analysis.chart;
 
   return (
@@ -104,9 +103,7 @@ export function MatchupChart({ matchups, members }: MatchupChartProps) {
                       labelled={false}
                     />
                   </span>
-                  <span className="sr-only">
-                    {formatPokemonName(member.name)}
-                  </span>
+                  <span className="sr-only">{member.names[locale]}</span>
                 </th>
               ))}
               <th

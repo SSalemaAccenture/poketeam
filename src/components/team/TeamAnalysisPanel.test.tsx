@@ -6,8 +6,18 @@ import { render, screen } from '@/test/render';
 
 // Charizard (fire/flying) and Gyarados (water/flying) are both weak to Electric and Rock.
 const team: PokemonSummary[] = [
-  { id: 6, name: 'charizard', types: ['fire', 'flying'], image: null },
-  { id: 130, name: 'gyarados', types: ['water', 'flying'], image: null },
+  {
+    id: 6,
+    names: { en: 'Charizard', fr: 'Dracaufeu' },
+    types: ['fire', 'flying'],
+    image: null,
+  },
+  {
+    id: 130,
+    names: { en: 'Gyarados', fr: 'Léviator' },
+    types: ['water', 'flying'],
+    image: null,
+  },
 ];
 
 describe('TeamAnalysisPanel', () => {

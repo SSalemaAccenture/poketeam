@@ -13,8 +13,18 @@ vi.mock('@anthropic-ai/sdk', () => ({
 }));
 
 const team: PokemonSummary[] = [
-  { id: 6, name: 'charizard', types: ['fire', 'flying'], image: null },
-  { id: 130, name: 'gyarados', types: ['water', 'flying'], image: null },
+  {
+    id: 6,
+    names: { en: 'Charizard', fr: 'Dracaufeu' },
+    types: ['fire', 'flying'],
+    image: null,
+  },
+  {
+    id: 130,
+    names: { en: 'Gyarados', fr: 'Léviator' },
+    types: ['water', 'flying'],
+    image: null,
+  },
 ];
 
 describe('Professor Oak', () => {

@@ -9,7 +9,6 @@ import { TeamGradeBadge } from '@/components/team/TeamGradeBadge';
 import { TeamScoreBreakdown } from '@/components/team/TeamScoreBreakdown';
 import { Button } from '@/components/ui/button';
 import { format, formatNodes } from '@/lib/i18n/format';
-import { formatPokemonName } from '@/lib/pokemon';
 import { scoreTeam } from '@/lib/team-score';
 import { TeamNameSchema, MAX_TEAM_SIZE, type SavedTeam } from '@/schemas/team';
 
@@ -145,8 +144,8 @@ export function SavedTeamCard({
               {pokemon?.image ? (
                 <Image
                   src={pokemon.image}
-                  alt={formatPokemonName(pokemon.name)}
-                  title={formatPokemonName(pokemon.name)}
+                  alt={pokemon.names[locale]}
+                  title={pokemon.names[locale]}
                   width={56}
                   height={56}
                   className="size-full object-contain p-0.5"

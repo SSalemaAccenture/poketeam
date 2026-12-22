@@ -6,7 +6,11 @@ import { pokemonSummaries } from '@/test/fixtures/pokemon';
 const [bulbasaur, charmander] = pokemonSummaries;
 
 function makePokemon(id: number) {
-  return { ...bulbasaur, id, name: `pokemon-${id}` };
+  return {
+    ...bulbasaur,
+    id,
+    names: { en: `Pokémon ${id}`, fr: `Pokémon ${id}` },
+  };
 }
 
 describe('useTeamStore', () => {

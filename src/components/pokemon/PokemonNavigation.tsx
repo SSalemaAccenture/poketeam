@@ -3,7 +3,7 @@ import Link from 'next/link';
 
 import { localizePath } from '@/lib/i18n/paths';
 import { getDictionary, getLocale } from '@/lib/i18n/server';
-import { formatPokedexNumber, formatPokemonName } from '@/lib/pokemon';
+import { formatPokedexNumber } from '@/lib/pokemon';
 import type { PokemonSummary } from '@/schemas/pokemon';
 
 interface PokemonNavigationProps {
@@ -40,7 +40,7 @@ export async function PokemonNavigation({
               {t.pokemon.previous} · {formatPokedexNumber(previous.id)}
             </span>
             <span className="font-heading font-semibold">
-              {formatPokemonName(previous.name)}
+              {previous.names[locale]}
             </span>
           </span>
         </Link>
@@ -57,7 +57,7 @@ export async function PokemonNavigation({
               {t.pokemon.next} · {formatPokedexNumber(next.id)}
             </span>
             <span className="font-heading font-semibold">
-              {formatPokemonName(next.name)}
+              {next.names[locale]}
             </span>
           </span>
           <ArrowRight

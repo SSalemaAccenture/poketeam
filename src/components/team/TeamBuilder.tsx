@@ -13,7 +13,6 @@ import { TeamMemberCard } from '@/components/team/TeamMemberCard';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { format } from '@/lib/i18n/format';
-import { formatPokemonName } from '@/lib/pokemon';
 import type { PokemonSummary } from '@/schemas/pokemon';
 import { MAX_TEAM_SIZE, useTeamStore } from '@/store/team-store';
 
@@ -38,7 +37,7 @@ export function TeamBuilder({
 }: {
   coachEnabled?: boolean;
 }) {
-  const { t, localePath } = useI18n();
+  const { t, locale, localePath } = useI18n();
   const {
     hasHydrated,
     members,
@@ -91,7 +90,7 @@ export function TeamBuilder({
 
   function handleRemove(pokemon: PokemonSummary) {
     removeMember(pokemon.id);
-    toast(format(t.team.left, { name: formatPokemonName(pokemon.name) }));
+    toast(format(t.team.left, { name: pokemon.names[locale] }));
   }
 
   function handleClear() {

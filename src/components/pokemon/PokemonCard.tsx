@@ -7,7 +7,7 @@ import { useI18n } from '@/components/i18n/I18nProvider';
 import { TypeBadge } from '@/components/pokemon/TypeBadge';
 import { AddToTeamButton } from '@/components/team/AddToTeamButton';
 import { format } from '@/lib/i18n/format';
-import { formatPokedexNumber, formatPokemonName } from '@/lib/pokemon';
+import { formatPokedexNumber } from '@/lib/pokemon';
 import { TYPE_STYLES } from '@/lib/type-styles';
 import { cn } from '@/lib/utils';
 import type { PokemonSummary } from '@/schemas/pokemon';
@@ -19,8 +19,8 @@ interface PokemonCardProps {
 }
 
 export function PokemonCard({ pokemon, eager = false }: PokemonCardProps) {
-  const { t, localePath } = useI18n();
-  const name = formatPokemonName(pokemon.name);
+  const { t, locale, localePath } = useI18n();
+  const name = pokemon.names[locale];
 
   return (
     // The name link is stretched over the whole card, so the card stays a single tab stop.

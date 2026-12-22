@@ -7,7 +7,6 @@ import { useI18n } from '@/components/i18n/I18nProvider';
 import { PokemonAvatar } from '@/components/pokemon/PokemonAvatar';
 import { Button } from '@/components/ui/button';
 import { format } from '@/lib/i18n/format';
-import { formatPokemonName } from '@/lib/pokemon';
 import type { OakSwap } from '@/schemas/professor-oak';
 import { useTeamStore } from '@/store/team-store';
 
@@ -19,11 +18,11 @@ interface OakSwapCardProps {
 
 /** One change suggested for the current team, applied with one click. */
 export function OakSwapCard({ swap, isApplied, onApplied }: OakSwapCardProps) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const text = t.oak.swap;
   const replaceMember = useTeamStore((state) => state.replaceMember);
-  const incoming = formatPokemonName(swap.with.name);
-  const outgoing = swap.replace ? formatPokemonName(swap.replace.name) : null;
+  const incoming = swap.with.names[locale];
+  const outgoing = swap.replace ? swap.replace.names[locale] : null;
   const label = outgoing
     ? format(text.swapLabel, { outgoing, incoming })
     : format(text.addLabel, { incoming });

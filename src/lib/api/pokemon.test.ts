@@ -2,7 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getPokedex, getPokemon } from '@/lib/api/pokemon';
 import { POKEDEX_SIZE } from '@/schemas/pokemon';
-import { bulbasaurResponse } from '@/test/fixtures/pokemon';
+import {
+  bulbasaurResponse,
+  bulbasaurSpeciesResponse,
+} from '@/test/fixtures/pokemon';
 
 const fetchMock = vi.fn<typeof fetch>();
 
@@ -49,16 +52,23 @@ describe('PokéAPI client', () => {
     await expect(getPokemon(1)).rejects.toThrow('unexpected data');
   });
 
-  it('loads the whole first-generation Pokédex as summaries', async () => {
-    fetchMock.mockImplementation(async () => jsonResponse(bulbasaurResponse));
+  it('loads the whole first-generation Pokédex as summaries with their names', async () => {
+    fetchMock.mockImplementation(async (url) =>
+      jsonResponse(
+        String(url).includes('/pokemon-species/')
+          ? bulbasaurSpeciesResponse
+          : bulbasaurResponse
+      )
+    );
 
     const pokedex = await getPokedex();
 
-    expect(fetchMock).toHaveBeenCalledTimes(POKEDEX_SIZE);
+    // One `/pokemon` and one `/pokemon-species` request per Pokémon.
+    expect(fetchMock).toHaveBeenCalledTimes(POKEDEX_SIZE * 2);
     expect(pokedex).toHaveLength(POKEDEX_SIZE);
     expect(pokedex[0]).toEqual({
       id: 1,
-      name: 'bulbasaur',
+      names: { en: 'Bulbasaur', fr: 'Bulbizarre' },
       types: ['grass', 'poison'],
       image: expect.stringContaining('official-artwork/1.png'),
     });

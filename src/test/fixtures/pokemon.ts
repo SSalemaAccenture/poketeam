@@ -4,23 +4,28 @@ import type { PokemonSummary } from '@/schemas/pokemon';
 export const pokemonSummaries: PokemonSummary[] = [
   {
     id: 1,
-    name: 'bulbasaur',
+    names: { en: 'Bulbasaur', fr: 'Bulbizarre' },
     types: ['grass', 'poison'],
     image: 'https://example.com/1.png',
   },
   {
     id: 4,
-    name: 'charmander',
+    names: { en: 'Charmander', fr: 'Salamèche' },
     types: ['fire'],
     image: 'https://example.com/4.png',
   },
   {
     id: 25,
-    name: 'pikachu',
+    names: { en: 'Pikachu', fr: 'Pikachu' },
     types: ['electric'],
     image: 'https://example.com/25.png',
   },
-  { id: 122, name: 'mr-mime', types: ['psychic', 'fairy'], image: null },
+  {
+    id: 122,
+    names: { en: 'Mr. Mime', fr: 'M. Mime' },
+    types: ['psychic', 'fairy'],
+    image: null,
+  },
 ];
 
 export const bulbasaurResponse = {
@@ -60,6 +65,11 @@ export const bulbasaurResponse = {
 };
 
 export const bulbasaurSpeciesResponse = {
+  name: 'bulbasaur',
+  names: [
+    { name: 'Bulbizarre', language: { name: 'fr' } },
+    { name: 'Bulbasaur', language: { name: 'en' } },
+  ],
   genera: [
     { genus: 'Graine', language: { name: 'fr' } },
     { genus: 'Seed Pokémon', language: { name: 'en' } },

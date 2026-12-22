@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { useI18n } from '@/components/i18n/I18nProvider';
 import { TypeBadge } from '@/components/pokemon/TypeBadge';
 import { format } from '@/lib/i18n/format';
-import { formatPokedexNumber, formatPokemonName } from '@/lib/pokemon';
+import { formatPokedexNumber } from '@/lib/pokemon';
 import { TYPE_STYLES } from '@/lib/type-styles';
 import { cn } from '@/lib/utils';
 import type { PokemonSummary } from '@/schemas/pokemon';
@@ -18,8 +18,8 @@ interface TeamMemberCardProps {
 }
 
 export function TeamMemberCard({ pokemon, onRemove }: TeamMemberCardProps) {
-  const { t, localePath } = useI18n();
-  const name = formatPokemonName(pokemon.name);
+  const { t, locale, localePath } = useI18n();
+  const name = pokemon.names[locale];
 
   return (
     <article className="bg-card border-border relative flex h-full flex-col overflow-hidden rounded-2xl border shadow-xs">

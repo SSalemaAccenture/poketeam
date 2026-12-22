@@ -1,4 +1,4 @@
-import { formatPokemonName } from '@/lib/pokemon';
+import type { Locale } from '@/lib/i18n/config';
 import type { PokemonSummary, PokemonType } from '@/schemas/pokemon';
 
 export const SORT_ORDERS = ['number', 'name-asc', 'name-desc'] as const;
@@ -28,13 +28,17 @@ function matchesQuery(pokemon: PokemonSummary, query: string): boolean {
     return String(pokemon.id) === number;
   }
 
-  return formatPokemonName(pokemon.name).toLowerCase().includes(query);
+  // Every language is searched: "Bulbizarre" and "Bulbasaur" both find #1.
+  return Object.values(pokemon.names).some((name) =>
+    name.toLowerCase().includes(query)
+  );
 }
 
-/** Returns the Pokémon matching the search, type filter and sort order. */
+/** Returns the Pokémon matching the search, type filter and sort order (by name in `locale`). */
 export function filterPokedex(
   pokedex: PokemonSummary[],
-  filters: PokedexFilters
+  filters: PokedexFilters,
+  locale: Locale
 ): PokemonSummary[] {
   const query = filters.query.trim().toLowerCase();
 
@@ -44,12 +48,15 @@ export function filterPokedex(
       (filters.type === 'all' || pokemon.types.includes(filters.type))
   );
 
+  const byName = (a: PokemonSummary, b: PokemonSummary) =>
+    a.names[locale].localeCompare(b.names[locale], locale);
+
   return results.sort((a, b) => {
     if (filters.sort === 'name-asc') {
-      return a.name.localeCompare(b.name);
+      return byName(a, b);
     }
     if (filters.sort === 'name-desc') {
-      return b.name.localeCompare(a.name);
+      return byName(b, a);
     }
     return a.id - b.id;
   });

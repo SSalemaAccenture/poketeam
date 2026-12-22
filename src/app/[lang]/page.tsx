@@ -5,8 +5,8 @@ import { OakAvatar } from '@/components/oak/OakAvatar';
 import { TypeIcon } from '@/components/pokemon/TypeIcon';
 import { getPokemonSummaries } from '@/lib/api/pokemon';
 import { format, formatNodes } from '@/lib/i18n/format';
-import { getDictionary } from '@/lib/i18n/server';
-import { formatPokedexNumber, formatPokemonName } from '@/lib/pokemon';
+import { getDictionary, getLocale } from '@/lib/i18n/server';
+import { formatPokedexNumber } from '@/lib/pokemon';
 import { TYPE_STYLES } from '@/lib/type-styles';
 import { cn } from '@/lib/utils';
 
@@ -14,8 +14,9 @@ const SHOWCASE_TEAM = [25, 6, 9, 3, 143, 131];
 
 export default async function HomePage() {
   // Cached PokéAPI data: the home page is still pre-rendered at build time.
-  const [showcase, t] = await Promise.all([
+  const [showcase, locale, t] = await Promise.all([
     getPokemonSummaries(SHOWCASE_TEAM),
+    getLocale(),
     getDictionary(),
   ]);
 
@@ -69,7 +70,7 @@ export default async function HomePage() {
                   <Image
                     src={pokemon.image}
                     alt={format(t.pokemon.artworkAlt, {
-                      name: formatPokemonName(pokemon.name),
+                      name: pokemon.names[locale],
                     })}
                     width={120}
                     height={120}

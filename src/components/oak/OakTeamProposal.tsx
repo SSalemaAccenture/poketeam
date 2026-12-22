@@ -8,7 +8,6 @@ import { useI18n } from '@/components/i18n/I18nProvider';
 import { PokemonAvatar } from '@/components/pokemon/PokemonAvatar';
 import { Button } from '@/components/ui/button';
 import { format } from '@/lib/i18n/format';
-import { formatPokemonName } from '@/lib/pokemon';
 import type { OakNewTeam } from '@/schemas/professor-oak';
 import { useTeamStore } from '@/store/team-store';
 
@@ -25,7 +24,7 @@ export function OakTeamProposal({
   onLoaded,
 }: OakTeamProposalProps) {
   const router = useRouter();
-  const { t, localePath } = useI18n();
+  const { t, locale, localePath } = useI18n();
   const setTeam = useTeamStore((state) => state.setTeam);
   const setSource = useTeamStore((state) => state.setSource);
 
@@ -60,9 +59,7 @@ export function OakTeamProposal({
           <li key={pokemon.id} className="flex items-start gap-2.5">
             <PokemonAvatar pokemon={pokemon} size="sm" labelled={false} />
             <p className="text-sm leading-snug">
-              <span className="font-medium">
-                {formatPokemonName(pokemon.name)}
-              </span>
+              <span className="font-medium">{pokemon.names[locale]}</span>
               {reason ? (
                 <span className="text-muted-foreground"> · {reason}</span>
               ) : null}
