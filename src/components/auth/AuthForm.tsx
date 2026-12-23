@@ -1,6 +1,5 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { type FormEvent, useState } from 'react';
 import { toast } from 'sonner';
 import { z } from 'zod';
@@ -25,7 +24,6 @@ interface AuthFormProps {
 }
 
 export function AuthForm({ mode, redirectTo }: AuthFormProps) {
-  const router = useRouter();
   const { t, locale } = useI18n();
   const setUser = useAuthStore((state) => state.setUser);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
@@ -65,7 +63,8 @@ export function AuthForm({ mode, redirectTo }: AuthFormProps) {
 
       setUser(user);
       toast.success(format(t.auth[mode].welcome, { username: user.username }));
-      router.push(redirectTo);
+      // Discard routes cached before the session cookie was set.
+      location.assign(redirectTo);
     } catch (error) {
       // The API checks the same rules: its field errors are shown next to the fields.
       const apiFieldErrors =

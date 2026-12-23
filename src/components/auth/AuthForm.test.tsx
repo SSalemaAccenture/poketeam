@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AuthForm } from '@/components/auth/AuthForm';
 import { login, signup } from '@/lib/api/auth';
@@ -14,9 +14,16 @@ function fillField(label: string, value: string) {
 }
 
 describe('AuthForm', () => {
+  const navigate = vi.fn();
+
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.stubGlobal('location', { assign: navigate });
     useAuthStore.setState({ user: null, status: 'anonymous', error: null });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
   it('shows validation errors without calling the API', async () => {
@@ -54,9 +61,9 @@ describe('AuthForm', () => {
     ).toBeVisible();
   });
 
-  it('logs the user in and stores them', async () => {
+  it('logs the user in and navigates to the requested page', async () => {
     vi.mocked(login).mockResolvedValue({ id: 'user-1', username: 'ash' });
-    render(<AuthForm mode="login" redirectTo="/team" />);
+    render(<AuthForm mode="login" redirectTo="/fr/team" />);
 
     fillField('Username', 'Ash');
     fillField('Password', 'pikachu123');
@@ -69,6 +76,20 @@ describe('AuthForm', () => {
       username: 'ash',
       password: 'pikachu123',
     });
+    expect(navigate).toHaveBeenCalledWith('/fr/team');
+  });
+
+  it('navigates to the requested page after signup', async () => {
+    vi.mocked(signup).mockResolvedValue({ id: 'user-2', username: 'misty' });
+    render(<AuthForm mode="signup" redirectTo="/en/pokemon/25" />);
+
+    fillField('Username', 'misty');
+    fillField('Password', 'starmie123');
+    fillField('Confirm password', 'starmie123');
+    fireEvent.click(screen.getByRole('button', { name: 'Create account' }));
+
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith('/en/pokemon/25'));
+    expect(useAuthStore.getState().user?.username).toBe('misty');
   });
 
   it('displays the error returned by the API', async () => {
@@ -85,6 +106,7 @@ describe('AuthForm', () => {
       'Invalid username or password.'
     );
     expect(screen.getByRole('button', { name: 'Log in' })).toBeEnabled();
+    expect(navigate).not.toHaveBeenCalled();
   });
 
   it('shows a taken username next to the field', async () => {
