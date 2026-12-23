@@ -20,7 +20,7 @@
   },
   "userMenu": {
     "logIn": "Se connecter",
-    "greeting": "Bonjour, {username}",
+    "greeting": "Bonjour, Dresseur",
     "myTeams": "Mes équipes",
     "logOut": "Se déconnecter",
     "logOutUser": "Déconnecter {username}",

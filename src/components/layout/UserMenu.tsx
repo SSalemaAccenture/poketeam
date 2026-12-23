@@ -1,13 +1,13 @@
 'use client';
 
-import { BookMarked, LogOut } from 'lucide-react';
+import { LogIn, LogOut } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { useShallow } from 'zustand/react/shallow';
 
 import { useI18n } from '@/components/i18n/I18nProvider';
-import { format, formatNodes } from '@/lib/i18n/format';
+import { format } from '@/lib/i18n/format';
 import { stripLocale } from '@/lib/i18n/paths';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/store/auth-store';
@@ -15,7 +15,7 @@ import { useOakStore } from '@/store/oak-store';
 import { useTeamStore } from '@/store/team-store';
 
 const PILL_CLASSES =
-  'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';
+  'inline-flex items-center gap-1.5 rounded-full px-1.5 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white lg:px-3';
 
 /** Log in link, or the user's saved teams and a log out button. */
 export function UserMenu() {
@@ -61,7 +61,8 @@ export function UserMenu() {
         href={localePath('/login')}
         className={`${PILL_CLASSES} bg-white/15 text-white hover:bg-white/25`}
       >
-        {t.userMenu.logIn}
+        <LogIn aria-hidden="true" className="size-4 lg:hidden" />
+        <span className="max-lg:sr-only">{t.userMenu.logIn}</span>
       </Link>
     );
   }
@@ -70,10 +71,8 @@ export function UserMenu() {
 
   return (
     <div className="flex items-center gap-1">
-      <span className="hidden text-sm text-white/85 lg:inline">
-        {formatNodes(t.userMenu.greeting, {
-          username: <strong className="text-white">{user.username}</strong>,
-        })}
+      <span className="hidden text-sm whitespace-nowrap text-white/85 lg:inline">
+        {t.userMenu.greeting}
       </span>
       <Link
         href={localePath('/teams')}
@@ -86,8 +85,13 @@ export function UserMenu() {
             : 'text-white/85 hover:bg-white/15 hover:text-white'
         )}
       >
-        <BookMarked aria-hidden="true" className="size-4" />
-        <span className="max-sm:sr-only">{t.userMenu.myTeams}</span>
+        <span
+          aria-hidden="true"
+          className="flex size-6 shrink-0 items-center justify-center rounded-full bg-white/20 text-xs font-semibold uppercase"
+        >
+          {user.username.slice(0, 1)}
+        </span>
+        <span className="max-lg:sr-only">{t.userMenu.myTeams}</span>
       </Link>
       <button
         type="button"
@@ -97,7 +101,7 @@ export function UserMenu() {
         className={`${PILL_CLASSES} text-white/85 hover:bg-white/15 hover:text-white`}
       >
         <LogOut aria-hidden="true" className="size-4" />
-        <span className="max-sm:sr-only">{t.userMenu.logOut}</span>
+        <span className="max-lg:sr-only">{t.userMenu.logOut}</span>
       </button>
     </div>
   );

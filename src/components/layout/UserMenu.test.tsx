@@ -29,6 +29,16 @@ describe('UserMenu', () => {
     });
   });
 
+  it('shows a fixed greeting and the user initial', () => {
+    render(<UserMenu />, { locale: 'fr' });
+
+    expect(screen.getByText('Bonjour, Dresseur')).toBeInTheDocument();
+    expect(screen.getByText('a')).toHaveAttribute('aria-hidden', 'true');
+    expect(
+      screen.getByRole('button', { name: 'Déconnecter ash' })
+    ).toBeVisible();
+  });
+
   it('empties the team, including its saved copy, on log out', async () => {
     render(<UserMenu />);
 

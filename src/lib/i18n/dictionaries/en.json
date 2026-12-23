@@ -20,7 +20,7 @@
   },
   "userMenu": {
     "logIn": "Log in",
-    "greeting": "Hi, {username}",
+    "greeting": "Hi, Trainer",
     "myTeams": "My teams",
     "logOut": "Log out",
     "logOutUser": "Log out {username}",

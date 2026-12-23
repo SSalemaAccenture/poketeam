@@ -31,7 +31,7 @@ function TeamCounter() {
   }
 
   return (
-    <span className="bg-accent text-accent-foreground ml-1.5 rounded-full px-1.5 py-0.5 text-xs font-semibold tabular-nums">
+    <span className="bg-accent text-accent-foreground ml-1.5 rounded-full px-1.5 py-0.5 text-xs font-semibold tabular-nums max-[360px]:sr-only">
       {teamSize}/{MAX_TEAM_SIZE}
       <span className="sr-only"> {t.layout.teamCounterSuffix}</span>
     </span>
@@ -47,17 +47,17 @@ export function Topbar() {
     <header className="bg-primary text-primary-foreground shadow-md">
       <nav
         aria-label={t.layout.mainNavigation}
-        className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6"
+        className="mx-auto flex w-full max-w-6xl items-center justify-between gap-1 px-2 py-3 lg:gap-4 lg:px-6"
       >
         <Link
           href={localePath('/')}
           className="font-heading flex items-center gap-2 rounded-full text-xl font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
         >
           <PokeballIcon className="text-zinc-900" />
-          <span className="max-sm:sr-only">PokéTeam</span>
+          <span className="max-lg:sr-only">PokéTeam</span>
         </Link>
-        <div className="flex items-center gap-1 sm:gap-3">
-          <ul className="flex items-center gap-0.5 text-sm font-medium sm:gap-2">
+        <div className="flex items-center gap-0 lg:gap-3">
+          <ul className="flex items-center text-sm font-medium lg:gap-2">
             {NAVIGATION_LINKS.map((link) => {
               const isActive = isActiveLink(pathname, link.href);
 
@@ -65,13 +65,13 @@ export function Topbar() {
                 // On small screens the logo already links home, which leaves room for the user menu.
                 <li
                   key={link.href}
-                  className={link.href === '/' ? 'max-sm:hidden' : undefined}
+                  className={link.href === '/' ? 'max-lg:hidden' : undefined}
                 >
                   <Link
                     href={localePath(link.href)}
                     aria-current={isActive ? 'page' : undefined}
                     className={cn(
-                      'inline-flex items-center rounded-full px-2.5 py-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:px-3',
+                      'inline-flex items-center rounded-full px-1 py-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white lg:px-3',
                       isActive
                         ? 'text-primary bg-white'
                         : 'text-white/85 hover:bg-white/15 hover:text-white'
@@ -84,7 +84,10 @@ export function Topbar() {
               );
             })}
           </ul>
-          <span aria-hidden="true" className="h-6 w-px bg-white/25" />
+          <span
+            aria-hidden="true"
+            className="hidden h-6 w-px bg-white/25 lg:block"
+          />
           <LanguageSwitcher />
           <UserMenu />
         </div>

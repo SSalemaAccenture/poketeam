@@ -5,9 +5,11 @@ import Link from 'next/link';
 
 import { useI18n } from '@/components/i18n/I18nProvider';
 import { buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/store/auth-store';
 
-const PRIMARY_CLASSES = 'h-12 px-6 text-base';
+const PRIMARY_CLASSES =
+  'h-auto min-h-12 max-w-full px-6 py-2 text-center text-base whitespace-normal';
 
 /**
  * Home page buttons. The Pokédex and the team builder need an account, so
@@ -21,7 +23,7 @@ export function HomeCallToAction() {
     return (
       <span
         aria-hidden="true"
-        className="bg-muted block h-12 w-72 animate-pulse rounded-lg"
+        className="bg-muted block h-12 w-72 max-w-full animate-pulse rounded-lg"
       />
     );
   }
@@ -30,7 +32,9 @@ export function HomeCallToAction() {
     return (
       <Link
         href={localePath('/signup')}
-        className={buttonVariants({ size: 'lg', className: PRIMARY_CLASSES })}
+        className={cn(
+          buttonVariants({ size: 'lg', className: PRIMARY_CLASSES })
+        )}
       >
         {t.home.signUp}
         <ArrowRight data-icon="inline-end" />
@@ -42,18 +46,22 @@ export function HomeCallToAction() {
     <div className="flex flex-wrap gap-3">
       <Link
         href={localePath('/pokemon')}
-        className={buttonVariants({ size: 'lg', className: PRIMARY_CLASSES })}
+        className={cn(
+          buttonVariants({ size: 'lg', className: PRIMARY_CLASSES })
+        )}
       >
         {t.home.explore}
         <ArrowRight data-icon="inline-end" />
       </Link>
       <Link
         href={localePath('/team')}
-        className={buttonVariants({
-          size: 'lg',
-          variant: 'outline',
-          className: `border-foreground/15 bg-card ${PRIMARY_CLASSES}`,
-        })}
+        className={cn(
+          buttonVariants({
+            size: 'lg',
+            variant: 'outline',
+            className: `border-foreground/15 bg-card ${PRIMARY_CLASSES}`,
+          })
+        )}
       >
         {t.home.buildTeam}
       </Link>
